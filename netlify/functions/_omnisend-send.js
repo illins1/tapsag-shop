@@ -59,7 +59,21 @@ async function sendSmsGift({ sender_name, recipient_contact, verse_text, verse_r
   return await res.json();
 }
 
-function buildEmailHtml({ sender_name, recipient_name, verse_text, verse_ref, personal_note, returnLink }) {
+// Everything a visitor types is escaped before it goes into the email HTML,
+// so a note can never inject links, scripts or layout.
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function buildEmailHtml(raw) {
+  const sender_name = esc(raw.sender_name);
+  const recipient_name = esc(raw.recipient_name);
+  const verse_text = esc(raw.verse_text);
+  const verse_ref = esc(raw.verse_ref);
+  const personal_note = esc(raw.personal_note);
+  const returnLink = esc(raw.returnLink);
   return `
   <div style="background:#0C0B14;padding:32px 16px;font-family:Georgia,serif;">
     <div style="max-width:480px;margin:0 auto;background:#13111F;border:1px solid rgba(201,168,76,.25);border-radius:14px;padding:32px 24px;">
@@ -85,7 +99,8 @@ async function sendVerseGift({ sender_name, recipient_name, recipient_contact, p
   }
 
   const isEmail = recipient_contact.includes('@');
-  const giftId = gift_id || ('g_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+  const safeId = /^[A-Za-z0-9_-]{1,40}$/.test(String(gift_id || '')) ? gift_id : null;
+  const giftId = safeId || ('g_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
   const siteUrl = process.env.URL || 'https://tapsag.shop';
   const returnLink = `${siteUrl}/g/${giftId}`;
 
@@ -109,7 +124,7 @@ async function sendVerseGift({ sender_name, recipient_name, recipient_contact, p
       // Set RESEND_FROM in Netlify (e.g. "Tapsag <gifts@tapsag.shop>") once the domain shows Verified in Resend.
       from: process.env.RESEND_FROM || 'Tapsag <onboarding@resend.dev>',
       to: [recipient_contact],
-      subject: `${sender_name} sent you a verse gift`,
+      subject: `${String(sender_name).replace(/[\r\n]+/g, ' ').slice(0, 60)} sent you a verse gift`,
       html: buildEmailHtml({ sender_name, recipient_name, verse_text, verse_ref, personal_note, returnLink })
     })
   });

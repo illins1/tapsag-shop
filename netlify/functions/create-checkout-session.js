@@ -7,6 +7,12 @@ exports.handler = async (event) => {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
 
+  // SMS is Coming Soon. Checkout stays closed on the server until Twilio is ready:
+  // set SMS_ENABLED=true in Netlify to open it. Prevents paying for an undeliverable text.
+  if (process.env.SMS_ENABLED !== 'true') {
+    return { statusCode: 503, body: JSON.stringify({ error: 'Text delivery is coming soon.' }) };
+  }
+
   const secretKey = process.env.STRIPE_SECRET_KEY;
   if (!secretKey) {
     return { statusCode: 500, body: JSON.stringify({ error: 'Server not configured: missing STRIPE_SECRET_KEY' }) };
