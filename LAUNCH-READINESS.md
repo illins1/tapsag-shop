@@ -15,10 +15,10 @@ The current site is the Scripture gift experience. Preserve the existing visual 
 - Existing indigo/gold colors and Cormorant Garamond/Inter typography
 
 ## Required before public promotion
-- [ ] Verify Stripe checkout, webhook and save-gift path end to end.
-- [ ] Verify Netlify `OPENAI_API_KEY` moderation configuration; do not expose secret values.
+- [ ] Stripe checkout is currently the paid SMS-delivery path and is server-disabled unless `SMS_ENABLED=true`. Keep SMS Coming Soon; only test/enable after Twilio is verified. This is not the normal free email-gift flow.
+- [ ] Verify Netlify `OPENAI_API_KEY` moderation configuration before public uploads. Current code skips moderation when this key is absent; do not treat that as a safe launch state. Never expose secret values.
 - [ ] Verify `OWNER_KEY` is configured and owner controls remain protected.
-- [ ] Review social share metadata/previews. Owner reports old TAPSAG imagery appears when sharing to X; identify and correct the source without changing the approved brand.
+- [x] Add Open Graph and X/Twitter card metadata to the root page using the existing TAPSAG brand-kit post image (no visible design change). [ ] Test a real gift link in X after deploy; crawlers may cache old previews and gift-specific media previews may need separate server-side handling.
 - [ ] Recheck mobile layout and one real recipient link.
 - [ ] Keep SMS labeled **Coming Soon** until Twilio is verified and tested.
 - [ ] Confirm privacy/terms and support contact are accurate.
