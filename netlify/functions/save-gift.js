@@ -4,6 +4,8 @@
 
 const { withStore } = require('./_store');
 const { moderate } = require('./_moderate');
+const { validateMedia, MEDIA_REQUIRED_MSG } = require('./_media');
+const crypto = require('crypto');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -17,16 +19,29 @@ exports.handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: 'Invalid request body' }) };
   }
 
-  const { mediaType, mediaData, mediaFrames, verse_text, verse_ref, sender_name, recipient_name, personal_note } = payload;
+  const { mediaType, mediaData, mediaFrames, verse_text, verse_ref, sender_name, recipient_name, personal_note, idempotency_key } = payload;
 
-  if (!mediaType || !mediaData || !verse_text) {
-    return { statusCode: 400, body: JSON.stringify({ error: 'Missing mediaType, mediaData, or verse_text' }) };
+  // PERMANENT RULE: no photo/video, no gift. Checked on the server, never trust the browser.
+  const media = validateMedia(mediaType, mediaData);
+  if (!media.ok) {
+    return { statusCode: media.status, body: JSON.stringify({ error: media.error }) };
+  }
+  if (!verse_text || typeof verse_text !== 'string') {
+    return { statusCode: 400, body: JSON.stringify({ error: 'Please choose a verse before sending your gift.' }) };
   }
 
-  // Rough size guard — base64 video from a phone can get large fast.
-  // Netlify Blobs supports large values, but keep a sane ceiling (~18MB base64).
-  if (mediaData.length > 18_000_000) {
-    return { statusCode: 413, body: JSON.stringify({ error: 'Media file too large. Try a shorter video or a photo instead.' }) };
+  // Retries with the same idempotency key return the same gift instead of creating a duplicate.
+  const idem = typeof idempotency_key === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(idempotency_key) ? idempotency_key : null;
+  const fixedId = idem ? 'g_' + crypto.createHash('sha256').update(idem).digest('hex').slice(0, 20) : null;
+  if (fixedId) {
+    try {
+      const existing = await withStore(event, (store) => store.get(fixedId, { type: 'json' }));
+      if (existing && existing.mediaData) {
+        return { statusCode: 200, body: JSON.stringify({ giftId: fixedId, duplicate: true }) };
+      }
+    } catch (e) {
+      console.warn('save-gift idempotency lookup failed, continuing:', e && e.message);
+    }
   }
 
   // Content safety: note + names as text, photo itself or 3 video stills as images.
@@ -38,7 +53,7 @@ exports.handler = async (event) => {
     return { statusCode: 422, body: JSON.stringify({ error: check.reason }) };
   }
 
-  const giftId = 'g_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const giftId = fixedId || ('g_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
 
   const record = {
     giftId,
@@ -54,7 +69,16 @@ exports.handler = async (event) => {
   };
 
   try {
-    await withStore(event, (store) => store.setJSON(giftId, record));
+    // Write, then read back: only report success if the media actually landed intact.
+    const saved = await withStore(event, async (store) => {
+      await store.setJSON(giftId, record);
+      return store.get(giftId, { type: 'json' });
+    });
+    if (!saved || !saved.mediaData || saved.mediaData.length !== mediaData.length) {
+      console.error('save-gift verify failed for', giftId);
+      return { statusCode: 500, body: JSON.stringify({ error: 'Your gift didn’t finish saving. Nothing was sent — please try again.' }) };
+    }
+    console.log('save-gift ok', giftId, media.kind, media.bytes + 'B');
     return { statusCode: 200, body: JSON.stringify({ giftId }) };
   } catch (err) {
     console.error('save-gift error:', err && err.message, err && err.blobErrors);

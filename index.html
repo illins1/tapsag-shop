@@ -1076,7 +1076,7 @@ function openReview(mode){
   if(sms){
     const ph=document.getElementById("toPhone").value.trim();
     if(!ph){ toast("Enter recipient phone number"); return; }
-    if(!mediaState){ toast("Add a photo or video first"); return; }
+    if(!mediaState){ toast("Please add at least one photo or video before sending your gift."); return; }
     toLine="<b>Text to:</b> "+esc(ph)+"<br>You'll pay <b>$1.99</b> on the next screen, then we text them the gift link.";
   } else {
     const fe=document.getElementById("fromEmail").value.trim();
@@ -1208,19 +1208,32 @@ async function saveGiftAndGetId(fromName, toName, personalNote){
   const gkey = [sel&&sel.r, fromName, toName, personalNote].join("|");
   if(mediaState && mediaState._gid && mediaState._gkey === gkey) return mediaState._gid;
   const media = await getMediaPayload();
-  const res = await fetch("/.netlify/functions/save-gift", {
-    method:"POST", headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({
-      ...media,
-      verse_text: sel.t,
-      verse_ref: sel.r,
-      sender_name: fromName,
-      recipient_name: toName,
-      personal_note: personalNote
-    })
+  // One key per (media + text) combination: a retry after a timeout returns the SAME gift, never a duplicate.
+  if(mediaState._idemFor !== gkey){ mediaState._idemFor = gkey; mediaState._idem = "k"+Date.now().toString(36)+Math.random().toString(36).slice(2,12); }
+  const body = JSON.stringify({
+    ...media,
+    idempotency_key: mediaState._idem,
+    verse_text: sel.t,
+    verse_ref: sel.r,
+    sender_name: fromName,
+    recipient_name: toName,
+    personal_note: personalNote
   });
-  let data = {};
-  try { data = await res.json(); } catch(_) {}
+  let res, data = {}, lastErr;
+  for(let attempt=0; attempt<3; attempt++){
+    const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 45000);
+    try{
+      res = await fetch("/.netlify/functions/save-gift", { method:"POST", headers:{"Content-Type":"application/json"}, body, signal: ctl.signal });
+      clearTimeout(to);
+      data = {}; try { data = await res.json(); } catch(_) {}
+      if(res.status>=500 && attempt<2){ lastErr=new Error(data.error||"server error"); await new Promise(r=>setTimeout(r,1200*(attempt+1))); continue; }
+      lastErr=null; break;
+    }catch(e){
+      clearTimeout(to); lastErr = e;
+      if(attempt<2) await new Promise(r=>setTimeout(r,1200*(attempt+1)));
+    }
+  }
+  if(lastErr || !res) throw new Error("Connection problem while uploading. Your photo/video and message are still here — tap Send to try again.");
   if(!res.ok) throw new Error(data.error || "Could not save gift media (server error)");
   if(!data.giftId) throw new Error("Could not save gift media");
   if(mediaState){ mediaState._gid = data.giftId; mediaState._gkey = gkey; }
@@ -1233,7 +1246,7 @@ async function saveGiftAndGetId(fromName, toName, personalNote){
 async function shareNative(){
   if(videoBusy){ toast("Still getting your video ready…"); return; }
   if(!sel){ toast("Select a verse first"); return; }
-  if(!mediaState){ toast("Add a photo or video first"); return; }
+  if(!mediaState){ toast("Please add at least one photo or video before sending your gift."); return; }
   const fn=document.getElementById("fromName").value||document.getElementById("fromNameS").value||"A friend";
   const tn=document.getElementById("toName").value||document.getElementById("toNameS").value||"You";
   let link;
@@ -1254,17 +1267,20 @@ async function sendEmail(){
   const fn=document.getElementById("fromName").value.trim()||"A friend";
   const tn=document.getElementById("toName").value.trim()||"You";
   const recipients=[...new Set(te.split(/[,;\s]+/).map(s=>s.trim()).filter(Boolean))];
+  if(!mediaState){ toast("Please add at least one photo or video before sending your gift."); return; }
   if(!fe||!recipients.length){ toast("Enter both email addresses"); return; }
   if(recipients.length>10){ toast("Up to 10 people at a time"); return; }
   if(!validEmail(fe)||!recipients.every(validEmail)){ toast("Check email format"); return; }
+  if(window._sendingGift) return;           // block double-taps while a send is in flight
+  window._sendingGift = true;
   const btn=document.getElementById("sendBtn");
-  btn.innerHTML="<span class=\"spin\"></span>\u00a0Sending\u2026"; btn.disabled=true;
+  btn.innerHTML="<span class=\"spin\"></span>\u00a0Uploading & sending\u2026"; btn.disabled=true;
+  const unlock=()=>{ window._sendingGift=false; };
   try{
     let giftId=null;
-    if(mediaState){
-      try{ giftId = await saveGiftAndGetId(fn, tn, document.getElementById("msgField").value); }
-      catch(err){ toast("Gift not sent - "+err.message); updateBtn(); btn.disabled=false; return; }
-    }
+    try{ giftId = await saveGiftAndGetId(fn, tn, document.getElementById("msgField").value); }
+    catch(err){ toast("Gift not sent - "+err.message); updateBtn(); btn.disabled=false; unlock(); return; }
+    if(!giftId){ toast("Please add at least one photo or video before sending your gift."); updateBtn(); btn.disabled=false; unlock(); return; }
     // One gift, many recipients: same saved gift/link, one email each.
     const results=await Promise.all(recipients.map(async addr=>{
       try{
@@ -1289,9 +1305,10 @@ async function sendEmail(){
       if(okCount<recipients.length) toast(okCount+" of "+recipients.length+" sent — check the others");
       if(giftId) window.location.href = "/success.html?gift_id="+encodeURIComponent(giftId);
       else showSucc("email",te);
+      unlock();
     }
-    else{ toast((results[0]&&results[0].error)||"Send failed - try again"); updateBtn(); btn.disabled=false; }
-  }catch{ toast("Network error - check connection"); updateBtn(); btn.disabled=false; }
+    else{ toast((results[0]&&results[0].error)||"Send failed - try again"); updateBtn(); btn.disabled=false; unlock(); }
+  }catch{ toast("Network error - check connection. Your gift is still here; tap Send to retry."); updateBtn(); btn.disabled=false; unlock(); }
 }
 
 async function sendSMS(){
@@ -1308,7 +1325,7 @@ async function sendSMS(){
       try{ giftId = await saveGiftAndGetId(fn, tn, document.getElementById("msgField").value); }
       catch(err){ toast(err.message); btn.disabled=false; updateBtn(); return; }
     } else {
-      toast("Add a photo or video first"); btn.disabled=false; updateBtn(); return;
+      toast("Please add at least one photo or video before sending your gift."); btn.disabled=false; updateBtn(); return;
     }
     const res=await fetch("/.netlify/functions/create-checkout-session",{
       method:"POST", headers:{"Content-Type":"application/json"},
@@ -1331,7 +1348,7 @@ async function sendSMS(){
 
 async function social(plat){
   if(!sel){ toast("Select a verse first"); return; }
-  if(!mediaState){ toast("Add a photo first — link needs something to show"); return; }
+  if(!mediaState){ toast("Please add at least one photo or video before sending your gift."); return; }
   let txt=buildMsg();
   try{
     const fn=document.getElementById("fromName").value||document.getElementById("fromNameS").value||"A friend";
@@ -1359,7 +1376,7 @@ function copyMsg(){
 }
 async function copyLink(){
   if(!sel){ toast("Select a verse first"); return; }
-  if(!mediaState){ toast("Add a photo first — link needs something to show"); return; }
+  if(!mediaState){ toast("Please add at least one photo or video before sending your gift."); return; }
   let link;
   try{
     const fn=document.getElementById("fromName").value||"A friend";

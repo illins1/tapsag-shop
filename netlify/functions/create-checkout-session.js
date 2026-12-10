@@ -2,6 +2,9 @@
 // Creates a Stripe Checkout Session for the $2 paid SMS-delivery path.
 // Calls Stripe's REST API directly (no stripe npm package needed).
 
+const { withStore } = require('./_store');
+const { validateMedia, MEDIA_REQUIRED_MSG } = require('./_media');
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
@@ -31,6 +34,16 @@ exports.handler = async (event) => {
   }
   if (!gift_id) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Missing gift_id — save the gift media first via /save-gift' }) };
+  }
+
+  // Same permanent media rule on the paid path: the saved gift must carry a real photo/video.
+  try {
+    const rec = await withStore(event, (store) => store.get(String(gift_id), { type: 'json' }));
+    if (!rec || !validateMedia(rec.mediaType, rec.mediaData).ok) {
+      return { statusCode: 400, body: JSON.stringify({ error: MEDIA_REQUIRED_MSG }) };
+    }
+  } catch (e) {
+    return { statusCode: 500, body: JSON.stringify({ error: 'Could not verify your gift. Please try again.' }) };
   }
 
   const siteUrl = process.env.URL || 'https://tapsag.shop';

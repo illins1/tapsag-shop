@@ -14,6 +14,9 @@
 const { sendVerseGift } = require('./_omnisend-send');
 const { withStore } = require('./_store');
 const { moderate } = require('./_moderate');
+const { validateMedia, MEDIA_REQUIRED_MSG } = require('./_media');
+const crypto = require('crypto');
+const DUP_WINDOW_MS = 10 * 60 * 1000; // same gift to same address inside this window = retry, not a new email
 
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 const GIFT_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
@@ -71,37 +74,56 @@ exports.handler = async function (event) {
     gift_id: null,
   };
 
+  // PERMANENT RULE: an email can only carry a gift that was already saved WITH media.
+  // No gift_id, or a saved gift without valid media, is rejected before anything is sent.
   const giftId = payload.gift_id ? String(payload.gift_id) : '';
-  if (giftId) {
-    if (!GIFT_ID_RE.test(giftId)) return fail(400, 'Invalid gift');
-    try {
-      const rec = await withStore(event, (store) => store.get(giftId, { type: 'json' }));
-      if (!rec) return fail(404, 'Gift not found');
-      if ((rec.sends || 0) >= MAX_SENDS_PER_GIFT) return fail(429, 'This gift has reached its send limit');
-      gift.sender_name = cap(rec.sender_name, 60) || gift.sender_name;
-      gift.personal_note = cap(rec.personal_note, 500);
-      gift.verse_text = cap(rec.verse_text, 1500) || gift.verse_text;
-      gift.verse_ref = cap(rec.verse_ref, 80);
-      // Only the saved (moderated) recipient name or the generic "Friend" is allowed.
-      if (gift.recipient_name !== 'Friend') gift.recipient_name = cap(rec.recipient_name, 60) || 'Friend';
-      gift.gift_id = giftId;
-      rec.sends = (rec.sends || 0) + 1;
-      await withStore(event, (store) => store.setJSON(giftId, rec));
-    } catch (err) {
-      console.error('send-gift lookup error:', err);
-      return fail(500, 'Could not send right now. Please try again.');
-    }
-  } else {
-    // No saved gift: moderate the text ourselves before anything is emailed.
-    const check = await moderate({ texts: [gift.personal_note, gift.sender_name, gift.recipient_name] });
-    if (!check.ok) return fail(422, check.reason);
+  if (!giftId) return fail(400, MEDIA_REQUIRED_MSG);
+  if (!GIFT_ID_RE.test(giftId)) return fail(400, 'Invalid gift');
+
+  let rec;
+  try {
+    rec = await withStore(event, (store) => store.get(giftId, { type: 'json' }));
+  } catch (err) {
+    console.error('send-gift lookup error:', err);
+    return fail(500, 'Could not send right now. Please try again.');
   }
+  if (!rec) return fail(404, 'Gift not found');
+  const media = validateMedia(rec.mediaType, rec.mediaData);
+  if (!media.ok) return fail(400, MEDIA_REQUIRED_MSG);
+  if ((rec.sends || 0) >= MAX_SENDS_PER_GIFT) return fail(429, 'This gift has reached its send limit');
+
+  // Retry safety: same gift to the same address moments ago -> report success, send nothing new.
+  const toKey = crypto.createHash('sha256').update(to.toLowerCase()).digest('hex').slice(0, 16);
+  const lastSent = rec.sentTo && rec.sentTo[toKey];
+  if (lastSent && Date.now() - lastSent < DUP_WINDOW_MS) {
+    return { statusCode: 200, body: JSON.stringify({ success: true, duplicate: true }) };
+  }
+
+  gift.sender_name = cap(rec.sender_name, 60) || gift.sender_name;
+  gift.personal_note = cap(rec.personal_note, 500);
+  gift.verse_text = cap(rec.verse_text, 1500) || gift.verse_text;
+  gift.verse_ref = cap(rec.verse_ref, 80);
+  // Only the saved (moderated) recipient name or the generic "Friend" is allowed.
+  if (gift.recipient_name !== 'Friend') gift.recipient_name = cap(rec.recipient_name, 60) || 'Friend';
+  gift.gift_id = giftId;
 
   try {
     const result = await sendVerseGift({ ...gift, recipient_contact: to });
+    // Record the send only AFTER the email succeeded. A failed email never burns the quota,
+    // and the saved gift is left untouched so the sender can simply retry.
+    try {
+      await withStore(event, async (store) => {
+        const fresh = (await store.get(giftId, { type: 'json' })) || rec;
+        fresh.sends = (fresh.sends || 0) + 1;
+        fresh.sentTo = Object.assign({}, fresh.sentTo, { [toKey]: Date.now() });
+        await store.setJSON(giftId, fresh);
+      });
+    } catch (e) {
+      console.warn('send-gift: email sent but bookkeeping failed:', e && e.message);
+    }
     return { statusCode: 200, body: JSON.stringify({ success: true, ...result }) };
   } catch (err) {
-    console.error('send-gift error:', err);
+    console.error('send-gift email failure (gift ' + giftId + ' is saved and still viewable):', err && err.message);
     const status = /missing RESEND_API_KEY|Missing required fields/.test(err.message) ? 400 : 500;
     return fail(status, err.message);
   }
