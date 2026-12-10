@@ -1,58 +1,52 @@
 // set-theme.js
-// Owner-only. Saves (or clears) the background for a church/business slug.
-// The lock is the OWNER_KEY environment variable in Netlify — it is never in the
-// page code. Wrong or missing key = nothing changes.
-
+// Owner-only. OWNER_KEY remains server-side; Command Center supplies it in a request header.
 const crypto = require('crypto');
 const { withStore } = require('./_store');
-
 const SLUG_RE = /^[a-z0-9-]{1,40}$/;
-const MAX_BG_CHARS = 900000; // ~650KB image, safely under Netlify's payload cap
-
+const MAX_BG_CHARS = 900000;
+const ALLOWED_ORIGIN = 'https://illins1.github.io';
+function headers(origin) {
+  const h = { 'Content-Type':'application/json', 'Cache-Control':'no-store', 'Vary':'Origin' };
+  if (origin === ALLOWED_ORIGIN) {
+    h['Access-Control-Allow-Origin']=ALLOWED_ORIGIN;
+    h['Access-Control-Allow-Methods']='POST, OPTIONS';
+    h['Access-Control-Allow-Headers']='Content-Type, X-Owner-Key';
+    h['Access-Control-Max-Age']='600';
+  }
+  return h;
+}
+function reply(status,origin,data) { return {statusCode:status,headers:headers(origin),body:JSON.stringify(data)}; }
 function keyOk(given) {
   const real = process.env.OWNER_KEY || '';
   if (!real || !given) return false;
   const a = crypto.createHash('sha256').update(String(given)).digest();
   const b = crypto.createHash('sha256').update(real).digest();
-  return crypto.timingSafeEqual(a, b);
+  return crypto.timingSafeEqual(a,b);
 }
-
 exports.handler = async (event) => {
-  if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, body: JSON.stringify({ error: 'Method not allowed' }) };
-  }
+  const origin = event.headers && (event.headers.origin || event.headers.Origin);
+  if (event.httpMethod === 'OPTIONS') return {statusCode:204,headers:headers(origin),body:''};
+  if (event.httpMethod !== 'POST') return reply(405,origin,{error:'Method not allowed'});
   let body;
   try { body = JSON.parse(event.body || '{}'); }
-  catch (_) { return { statusCode: 400, body: JSON.stringify({ error: 'Bad request' }) }; }
-
-  if (!keyOk(event.headers['x-owner-key'] || body.key)) {
-    return { statusCode: 401, body: JSON.stringify({ error: 'Not allowed' }) };
-  }
-
+  catch (_) { return reply(400,origin,{error:'Bad request'}); }
+  const given = event.headers && (event.headers['x-owner-key'] || event.headers['X-Owner-Key']);
+  if (!keyOk(given || body.key)) return reply(401,origin,{error:'Not allowed'});
   const slug = String(body.slug || 'default').toLowerCase();
-  if (!SLUG_RE.test(slug)) {
-    return { statusCode: 400, body: JSON.stringify({ error: 'Bad slug' }) };
-  }
-
+  if (!SLUG_RE.test(slug)) return reply(400,origin,{error:'Bad slug'});
   try {
     if (body.clear) {
-      await withStore(event, (store) => store.delete('theme-' + slug));
-      return { statusCode: 200, body: JSON.stringify({ ok: true, slug, bg: null }) };
+      await withStore(event, store => store.delete('theme-' + slug));
+      return reply(200,origin,{ok:true,slug,bg:null});
     }
     const bg = String(body.bg || '');
-    if (!/^data:image\/(jpeg|png|webp);base64,/.test(bg)) {
-      return { statusCode: 400, body: JSON.stringify({ error: 'Image required' }) };
-    }
-    if (bg.length > MAX_BG_CHARS) {
-      return { statusCode: 413, body: JSON.stringify({ error: 'Image too large' }) };
-    }
-    const name = String(body.name || '').slice(0, 60);
-    await withStore(event, (store) =>
-      store.setJSON('theme-' + slug, { slug, name, bg, updated: new Date().toISOString() })
-    );
-    return { statusCode: 200, body: JSON.stringify({ ok: true, slug }) };
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(bg)) return reply(400,origin,{error:'Image required'});
+    if (bg.length > MAX_BG_CHARS) return reply(413,origin,{error:'Image too large'});
+    const name = String(body.name || '').slice(0,60);
+    await withStore(event, store => store.setJSON('theme-' + slug, {slug,name,bg,updated:new Date().toISOString()}));
+    return reply(200,origin,{ok:true,slug});
   } catch (err) {
     console.error('set-theme error:', err);
-    return { statusCode: 500, body: JSON.stringify({ error: 'Could not save background' }) };
+    return reply(500,origin,{error:'Could not save background'});
   }
 };
