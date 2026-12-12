@@ -306,7 +306,7 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
       <button aria-label="Reply" onclick="document.getElementById('gvMsg').focus()">&#x1F4AC;</button>
       <button aria-label="Share" onclick="shareGiftView()">&#x1F4E4;</button>
       <button class="post-copy" onclick="copyGiftLink(this)">Copy link</button>
-      <a class="post-report" id="gvReport" href="mailto:tapsag1940@gmail.com?subject=Report%20a%20Tapsag%20gift">Report</a>
+      <a class="post-report" id="gvReport" href="mailto:hello@tapsag.shop?subject=Report%20a%20Tapsag%20gift">Report</a>
     </div>
     <div class="post-cap">
       <p class="post-verse" id="gvVerse"></p>
@@ -498,14 +498,14 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
     <p style="margin-top:10px;">
       <a href="https://cash.app/$tapsag1" target="_blank">$tapsag1</a>
       &nbsp;&bull;&nbsp;
-      <a href="mailto:tapsag1940@gmail.com">tapsag1940@gmail.com</a>
+      <a href="mailto:hello@tapsag.shop">hello@tapsag.shop</a>
     </p>
     <div class="foot-links">
       <a href="#privacy" onclick="showPrivacy()">Privacy Policy</a>
       <span>&bull;</span>
       <a href="#terms" onclick="showTerms()">Terms</a>
       <span>&bull;</span>
-      <a href="mailto:tapsag1940@gmail.com">Contact</a>
+      <a href="mailto:hello@tapsag.shop">Contact</a>
     </div>
     <p style="margin-top:10px;font-size:11px;">&copy; 2026 Tapsag. All rights reserved.</p>
   </footer>
@@ -517,7 +517,7 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
       <p><strong>Effective:</strong> June 2026</p>
       <p>Tapsag collects only the email addresses you provide to deliver verse gifts. We do not sell, share, or store personal data beyond what is needed to send your message. Email delivery is powered by Omnisend. SMS payments are processed by Stripe. We do not have access to your payment information.</p>
       <p>By using Tapsag you agree to receive the verse gift email you requested. Recipients can opt out at any time.</p>
-      <p>Questions: <a href="mailto:tapsag1940@gmail.com">tapsag1940@gmail.com</a></p>
+      <p>Questions: <a href="mailto:hello@tapsag.shop">hello@tapsag.shop</a></p>
     </div>
   </div>
 
@@ -529,7 +529,7 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
       <p>Tapsag is a faith-based verse gifting platform. By using this service you agree to use it for encouragement and inspiration only. You may not use Tapsag to send spam, harmful content, or unsolicited messages.</p>
       <p>Email delivery is free. Text (SMS) delivery is coming soon.</p>
       <p>Tapsag is provided as-is. We reserve the right to update these terms at any time.</p>
-      <p>Contact: <a href="mailto:tapsag1940@gmail.com">tapsag1940@gmail.com</a></p>
+      <p>Contact: <a href="mailto:hello@tapsag.shop">hello@tapsag.shop</a></p>
     </div>
   </div>
 </main>
@@ -686,7 +686,7 @@ function initGiftView(){
   if(!m) return false;
   const giftId = m[1];
   currentGiftId = giftId;
-  document.getElementById("gvReport").href = "mailto:tapsag1940@gmail.com?subject=" + encodeURIComponent("Report Tapsag gift " + giftId) + "&body=" + encodeURIComponent("Gift link: " + location.href.split("?")[0] + "\n\nWhat is wrong with it?");
+  document.getElementById("gvReport").href = "mailto:hello@tapsag.shop?subject=" + encodeURIComponent("Report Tapsag gift " + giftId) + "&body=" + encodeURIComponent("Gift link: " + location.href.split("?")[0] + "\n\nWhat is wrong with it?");
   document.getElementById("mainApp").style.display = "none";
   document.getElementById("stickyBar").style.display = "none";
   const gv = document.getElementById("giftView");

@@ -124,6 +124,8 @@ async function sendVerseGift({ sender_name, recipient_name, recipient_contact, p
       // Set RESEND_FROM in Netlify (e.g. "Tapsag <gifts@tapsag.shop>") once the domain shows Verified in Resend.
       from: process.env.RESEND_FROM || 'Tapsag <onboarding@resend.dev>',
       to: [recipient_contact],
+      // Replies go to the inbox that is actually monitored.
+      reply_to: process.env.REPLY_TO || 'tapsag1940@gmail.com',
       subject: `${String(sender_name).replace(/[\r\n]+/g, ' ').slice(0, 60)} sent you a verse gift`,
       html: buildEmailHtml({ sender_name, recipient_name, verse_text, verse_ref, personal_note, returnLink })
     })
