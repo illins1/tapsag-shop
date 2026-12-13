@@ -9,7 +9,9 @@ exports.handler = async (event) => {
 
   // SMS is Coming Soon. Checkout stays closed on the server until Twilio is ready:
   // set SMS_ENABLED=true in Netlify to open it. Prevents paying for an undeliverable text.
-  if (process.env.SMS_ENABLED !== 'true') {
+  // Test copies with a Stripe TEST key may open checkout: no real money can move.
+  const isTestKey = /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY || '');
+  if (process.env.SMS_ENABLED !== 'true' && !isTestKey) {
     return { statusCode: 503, body: JSON.stringify({ error: 'Text delivery is coming soon.' }) };
   }
 
@@ -33,7 +35,10 @@ exports.handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: 'Missing gift_id — save the gift media first via /save-gift' }) };
   }
 
-  const siteUrl = process.env.URL || 'https://tapsag.shop';
+  // In test mode, return to the same test copy instead of the live site.
+  const siteUrl = isTestKey && event.headers.host
+    ? `https://${event.headers.host}`
+    : process.env.URL || 'https://tapsag.shop';
 
   const params = new URLSearchParams();
   params.append('mode', 'payment');

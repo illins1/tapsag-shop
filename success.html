@@ -106,8 +106,13 @@ if(!giftId){
       loading.style.display = 'none';
       content.style.display = 'block';
 
-      document.getElementById('subline').textContent =
-        'Sent successfully — the recipient will get their link shortly.';
+      if((params.get('session_id') || '').startsWith('cs_test_')){
+        document.querySelector('#content h1').textContent = 'Test checkout finished.';
+        document.getElementById('subline').textContent = 'No real money moved and no text was sent.';
+      } else {
+        document.getElementById('subline').textContent =
+          'Sent successfully — the recipient will get their link shortly.';
+      }
 
       document.getElementById('ref').textContent = (gift.verse_ref || '').toUpperCase();
       document.getElementById('verse').textContent = '"' + gift.verse_text + '"';

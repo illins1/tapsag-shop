@@ -1000,8 +1000,16 @@ function pickV(i,el){
   setTimeout(()=>document.getElementById("vshow").scrollIntoView({behavior:"smooth",block:"nearest"}),80);
 }
 
+// Unlocked only on the Netlify test copy, never on tapsag.shop.
+const SMS_TEST = location.hostname.startsWith("test-sms-checkout--");
+if(SMS_TEST){
+  const t=document.getElementById("tab-sms");
+  t.disabled=false; t.removeAttribute("aria-disabled"); t.removeAttribute("tabindex");
+  t.classList.remove("dtab-soon"); t.onclick=()=>setDel(t,"sms");
+  const s=t.querySelector(".dtab-sub"); s.classList.remove("sub-soon"); s.textContent="TEST $1.99";
+}
 function setDel(el,mode){
-  if(mode==="sms"){ toast("Text delivery is coming soon"); return; } // SMS locked until Twilio is live
+  if(mode==="sms" && !SMS_TEST){ toast("Text delivery is coming soon"); return; } // SMS locked until Twilio is live
   delMode=mode;
   document.querySelectorAll(".dtab").forEach(b=>b.classList.remove("on")); el.classList.add("on");
   document.querySelectorAll(".del-panel").forEach(p=>p.classList.remove("on"));
@@ -1021,7 +1029,7 @@ function updateBtn(){
 // sender change the photo/video or note, and only send/charge after they confirm.
 let reviewMode=null;
 function openReview(mode){
-  if(mode==="sms"){ toast("Text delivery is coming soon"); return; }
+  if(mode==="sms" && !SMS_TEST){ toast("Text delivery is coming soon"); return; }
   const sms = mode==="sms";
   const fn=(document.getElementById(sms?"fromNameS":"fromName").value.trim())||"A friend";
   const tn=(document.getElementById(sms?"toNameS":"toName").value.trim())||"You";
@@ -1248,7 +1256,7 @@ async function sendEmail(){
 }
 
 async function sendSMS(){
-  toast("Text delivery is coming soon"); return; // locked until Twilio is live
+  if(!SMS_TEST){ toast("Text delivery is coming soon"); return; } // locked until Twilio is live
   const ph=document.getElementById("toPhone").value.trim();
   const fn=document.getElementById("fromNameS").value.trim()||"A friend";
   const tn=document.getElementById("toNameS").value.trim()||"You";
