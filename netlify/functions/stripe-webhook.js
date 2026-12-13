@@ -1,9 +1,10 @@
 // stripe-webhook.js
 // Verifies the Stripe webhook signature manually (HMAC-SHA256, no SDK needed)
-// and, on successful payment, fires the real gift-send event via Omnisend.
+// and, on successful payment, texts the gift link through Twilio.
 
 const crypto = require('crypto');
 const { sendVerseGift } = require('./_omnisend-send');
+const { withStore } = require('./_store');
 
 function verifyStripeSignature(payload, sigHeader, secret) {
   const parts = Object.fromEntries(
@@ -43,22 +44,41 @@ exports.handler = async (event) => {
 
   const stripeEvent = JSON.parse(rawBody);
 
-  if (stripeEvent.type === 'checkout.session.completed') {
-    const meta = stripeEvent.data.object.metadata || {};
+  const session = (stripeEvent.data && stripeEvent.data.object) || {};
+  const paidEvent = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(stripeEvent.type);
+  const meta = session.metadata || {};
+
+  if (paidEvent && session.payment_status === 'paid' && meta.gift_id) {
+    const key = 'sms-' + meta.gift_id;
+    const sessionKey = 'paid-' + String(session.id || '').replace(/[^A-Za-z0-9_]/g, '');
     try {
-      await sendVerseGift({
-        sender_name: meta.sender_name,
-        recipient_name: meta.recipient_name,
+      // Stripe can deliver the same event twice: never text twice for one payment.
+      const done = await withStore(event, (s) => s.get(sessionKey, { type: 'json' }));
+      if (done) return { statusCode: 200, body: JSON.stringify({ received: true, duplicate: true }) };
+
+      const gift = await withStore(event, (s) => s.get(meta.gift_id, { type: 'json' }));
+      if (!gift) throw new Error('Paid gift not found: ' + meta.gift_id);
+
+      const result = await sendVerseGift({
+        sender_name: gift.sender_name || 'A friend',
+        recipient_name: gift.recipient_name || 'Friend',
         recipient_contact: meta.recipient_contact,
-        personal_note: meta.personal_note,
-        verse_text: meta.verse_text,
-        verse_ref: meta.verse_ref,
+        personal_note: gift.personal_note,
+        verse_text: gift.verse_text,
+        verse_ref: gift.verse_ref,
         gift_id: meta.gift_id
       });
+      await withStore(event, async (s) => {
+        await s.setJSON(sessionKey, { at: new Date().toISOString() });
+        await s.setJSON(key, { sid: result.sid, at: new Date().toISOString() });
+      });
     } catch (err) {
-      console.error('Failed to send gift after payment:', err);
-      // Still return 200 so Stripe doesn't retry indefinitely on our bug —
-      // log this and handle failed sends manually/via Omnisend dashboard.
+      console.error('PAID TEXT NOT SENT (retry or refund in Stripe):', session.id, err && err.message);
+      try {
+        await withStore(event, (s) => s.setJSON(key, { sid: null, at: new Date().toISOString() }));
+      } catch (_) {}
+      // Non-200 makes Stripe retry and shows the failure in the Stripe dashboard.
+      return { statusCode: 500, body: 'Text not sent' };
     }
   }
 

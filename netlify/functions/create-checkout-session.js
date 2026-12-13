@@ -1,15 +1,17 @@
 // create-checkout-session.js
-// Creates a Stripe Checkout Session for the $2 paid SMS-delivery path.
+// Creates a Stripe Checkout Session for the $1.99 paid SMS-delivery path.
 // Calls Stripe's REST API directly (no stripe npm package needed).
+
+const { smsReady, normalizePhone } = require('./_sms');
+const { withStore } = require('./_store');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
 
-  // SMS is Coming Soon. Checkout stays closed on the server until Twilio is ready:
-  // set SMS_ENABLED=true in Netlify to open it. Prevents paying for an undeliverable text.
-  if (process.env.SMS_ENABLED !== 'true') {
+  // Closed until Twilio + Stripe are fully set up and SMS_ENABLED=true. See _sms.js.
+  if (!smsReady()) {
     return { statusCode: 503, body: JSON.stringify({ error: 'Text delivery is coming soon.' }) };
   }
 
@@ -25,13 +27,27 @@ exports.handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: 'Invalid JSON body' }) };
   }
 
-  const { sender_name, recipient_name, recipient_contact, personal_note, verse_text, verse_ref, gift_id } = data;
-  if (!sender_name || !recipient_name || !recipient_contact || !verse_text) {
+  const { sender_name, recipient_name, recipient_contact, gift_id } = data || {};
+  if (!sender_name || !recipient_name || !recipient_contact) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Missing required fields' }) };
   }
-  if (!gift_id) {
+  const phone = normalizePhone(recipient_contact);
+  if (!phone) {
+    return { statusCode: 400, body: JSON.stringify({ error: 'Enter a 10-digit US or Canada phone number' }) };
+  }
+  if (!/^g_[A-Za-z0-9]{1,38}$/.test(String(gift_id || ''))) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Missing gift_id — save the gift media first via /save-gift' }) };
   }
+
+  // The text is built only from the saved (already moderated) gift, never from the request.
+  let gift;
+  try {
+    gift = await withStore(event, (store) => store.get(gift_id, { type: 'json' }));
+  } catch (e) {
+    console.error('checkout gift lookup error:', e && e.message);
+    return { statusCode: 500, body: JSON.stringify({ error: 'Could not start checkout. Please try again.' }) };
+  }
+  if (!gift) return { statusCode: 404, body: JSON.stringify({ error: 'Gift not found' }) };
 
   const siteUrl = process.env.URL || 'https://tapsag.shop';
 
@@ -43,12 +59,7 @@ exports.handler = async (event) => {
   params.append('line_items[0][price_data][product_data][name]', 'Tapsag — Text Delivery');
   params.append('line_items[0][price_data][unit_amount]', '199');
   params.append('line_items[0][quantity]', '1');
-  params.append('metadata[sender_name]', sender_name);
-  params.append('metadata[recipient_name]', recipient_name);
-  params.append('metadata[recipient_contact]', recipient_contact);
-  params.append('metadata[personal_note]', personal_note || '');
-  params.append('metadata[verse_text]', verse_text);
-  params.append('metadata[verse_ref]', verse_ref || '');
+  params.append('metadata[recipient_contact]', phone);
   params.append('metadata[gift_id]', gift_id);
 
   try {

@@ -15,6 +15,7 @@ The current site is the Scripture gift experience. Preserve the existing visual 
 - Existing indigo/gold colors and Cormorant Garamond/Inter typography
 
 ## Required before public promotion
+- [ ] SMS unlocks by itself when TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER, Stripe keys and `SMS_ENABLED=true` are all set, then redeploy.
 - [ ] Stripe checkout is currently the paid SMS-delivery path and is server-disabled unless `SMS_ENABLED=true`. Keep SMS Coming Soon; only test/enable after Twilio is verified. This is not the normal free email-gift flow.
 - [ ] Verify Netlify `OPENAI_API_KEY` moderation configuration before public uploads. Current code skips moderation when this key is absent; do not treat that as a safe launch state. Never expose secret values.
 - [ ] Verify `OWNER_KEY` is configured and owner controls remain protected.

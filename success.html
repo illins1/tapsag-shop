@@ -47,7 +47,7 @@
   <div class="wrap">
     <div id="loading" class="loading">Loading your gift…</div>
     <div id="err" class="err" style="display:none;">
-      <p>We couldn't load the gift details, but if you completed checkout, it's still on its way.</p>
+      <p>We couldn't load the gift details, If you paid for a text and it doesn't arrive, email tapsag1940@gmail.com.</p>
       <a class="btn" href="/">&larr; Back to Tapsag</a>
     </div>
     <div id="content" style="display:none;">
@@ -96,6 +96,27 @@ const loading = document.getElementById('loading');
 const errEl = document.getElementById('err');
 const content = document.getElementById('content');
 
+// Paid text: report only what Twilio actually says happened.
+function watchText(tries = 0){
+  const h = document.querySelector('#content h1');
+  const sub = document.getElementById('subline');
+  if(tries === 0){ h.textContent = 'Payment received.'; sub.textContent = 'Sending your text…'; }
+  fetch('/.netlify/functions/sms-status?gift_id=' + encodeURIComponent(giftId), { cache:'no-store' })
+    .then(r => r.json())
+    .then(d => {
+      if(d.delivery === 'delivered'){ h.textContent = 'Your text was delivered.'; sub.textContent = 'The carrier confirmed delivery.'; return; }
+      if(d.delivery === 'failed' || d.delivery === 'undelivered'){
+        h.textContent = 'Your text did not go through.';
+        sub.textContent = 'Share the link below yourself, and email tapsag1940@gmail.com for a refund.';
+        return;
+      }
+      if(tries < 15){ setTimeout(() => watchText(tries + 1), 4000); return; }
+      h.textContent = 'Delivery not confirmed yet.';
+      sub.textContent = 'Check with your recipient, or share the link below yourself. Need help? tapsag1940@gmail.com';
+    })
+    .catch(() => { if(tries < 15) setTimeout(() => watchText(tries + 1), 4000); });
+}
+
 if(!giftId){
   loading.style.display = 'none';
   errEl.style.display = 'block';
@@ -106,7 +127,8 @@ if(!giftId){
       loading.style.display = 'none';
       content.style.display = 'block';
 
-      document.getElementById('subline').textContent =
+      if(params.get('session_id')) watchText();
+      else document.getElementById('subline').textContent =
         'Sent successfully — the recipient will get their link shortly.';
 
       document.getElementById('ref').textContent = (gift.verse_ref || '').toUpperCase();

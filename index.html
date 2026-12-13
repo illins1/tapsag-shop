@@ -435,6 +435,7 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
         <div class="field"><label>Recipient</label><input type="text" id="toNameS" placeholder="To..."></div>
       </div>
       <div class="field"><label>Their Phone &#x2731;</label><input type="tel" id="toPhone" placeholder="+1 (555) 000-0000"></div>
+      <p class="soc-note">US and Canada numbers. Only text someone you know who is happy to hear from you. They can reply STOP to opt out.</p>
     </div>
 
     <div class="del-panel" id="pan-social">
@@ -517,7 +518,7 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
       <p><strong>Effective:</strong> December 2026</p>
       <p>When you create a gift, Tapsag stores the photo or video, verse, names, personal note and any replies so the gift link works. Anyone who has the link can view the gift. A recipient&#39;s email address is used to deliver it.</p>
       <p>Email delivery is powered by Resend. Text, images and video frames may be checked by OpenAI to block inappropriate content. Omnisend measures site visits, and IP addresses are used to limit abuse. We do not sell your personal data.</p>
-      <p>Text (SMS) delivery is coming soon, with payments processed by Stripe.</p>
+      <p class="sms-soon-copy" data-live="Text delivery uses Twilio, with payments processed by Stripe. Recipient phone numbers are used only to deliver the gift and are not sold or shared for marketing. Message and data rates may apply. Reply STOP to opt out.">Text (SMS) delivery is coming soon, with payments processed by Stripe.</p>
       <p>To have a gift removed or to stop receiving gift emails, contact us.</p>
       <p>Questions: <a href="mailto:tapsag1940@gmail.com">tapsag1940@gmail.com</a></p>
     </div>
@@ -529,7 +530,7 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
       <h2>Terms of Use</h2>
       <p><strong>Effective:</strong> June 2026</p>
       <p>Tapsag is a faith-based verse gifting platform. By using this service you agree to use it for encouragement and inspiration only. You may not use Tapsag to send spam, harmful content, or unsolicited messages.</p>
-      <p>Email delivery is free. Text (SMS) delivery is coming soon.</p>
+      <p class="sms-soon-copy" data-live="Email delivery is free. Text (SMS) delivery costs $1.99 per message. Only send to someone who has agreed to hear from you. Message and data rates may apply. Recipients can reply STOP to opt out or HELP for help.">Email delivery is free. Text (SMS) delivery is coming soon.</p>
       <p>Tapsag is provided as-is. We reserve the right to update these terms at any time.</p>
       <p>Contact: <a href="mailto:tapsag1940@gmail.com">tapsag1940@gmail.com</a></p>
     </div>
@@ -1000,8 +1001,19 @@ function pickV(i,el){
   setTimeout(()=>document.getElementById("vshow").scrollIntoView({behavior:"smooth",block:"nearest"}),80);
 }
 
+let smsLive=false;
+// Unlock the SMS tab only when the server confirms Twilio + Stripe are ready.
+function unlockSms(){
+  smsLive=true;
+  const t=document.getElementById("tab-sms");
+  t.classList.remove("dtab-soon"); t.disabled=false; t.removeAttribute("aria-disabled"); t.removeAttribute("tabindex");
+  t.onclick=()=>setDel(t,"sms");
+  const s=t.querySelector(".dtab-sub"); s.className="dtab-sub sub-free"; s.textContent="$1.99";
+  document.querySelectorAll(".sms-soon-copy").forEach(e=>e.textContent=e.dataset.live);
+}
+fetch("/.netlify/functions/sms-status").then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.enabled) unlockSms(); }).catch(()=>{});
 function setDel(el,mode){
-  if(mode==="sms"){ toast("Text delivery is coming soon"); return; } // SMS locked until Twilio is live
+  if(mode==="sms" && !smsLive){ toast("Text delivery is coming soon"); return; }
   delMode=mode;
   document.querySelectorAll(".dtab").forEach(b=>b.classList.remove("on")); el.classList.add("on");
   document.querySelectorAll(".del-panel").forEach(p=>p.classList.remove("on"));
@@ -1021,7 +1033,7 @@ function updateBtn(){
 // sender change the photo/video or note, and only send/charge after they confirm.
 let reviewMode=null;
 function openReview(mode){
-  if(mode==="sms"){ toast("Text delivery is coming soon"); return; }
+  if(mode==="sms" && !smsLive){ toast("Text delivery is coming soon"); return; }
   const sms = mode==="sms";
   const fn=(document.getElementById(sms?"fromNameS":"fromName").value.trim())||"A friend";
   const tn=(document.getElementById(sms?"toNameS":"toName").value.trim())||"You";
@@ -1248,7 +1260,7 @@ async function sendEmail(){
 }
 
 async function sendSMS(){
-  toast("Text delivery is coming soon"); return; // locked until Twilio is live
+  if(!smsLive){ toast("Text delivery is coming soon"); return; }
   const ph=document.getElementById("toPhone").value.trim();
   const fn=document.getElementById("fromNameS").value.trim()||"A friend";
   const tn=document.getElementById("toNameS").value.trim()||"You";

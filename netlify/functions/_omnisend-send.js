@@ -12,16 +12,10 @@
 // directly with fetch + Basic Auth — no SDK needed, same approach as the
 // Stripe webhook signature verification elsewhere in this project.
 
+const { normalizePhone } = require('./_sms');
+
 const RESEND_API_BASE = 'https://api.resend.com';
 const TWILIO_API_BASE = 'https://api.twilio.com/2010-04-01';
-
-function normalizePhone(raw) {
-  const digits = raw.replace(/[^\d+]/g, '');
-  if (digits.startsWith('+')) return digits;
-  if (digits.length === 10) return '+1' + digits;       // assume US number
-  if (digits.length === 11 && digits.startsWith('1')) return '+' + digits;
-  return '+' + digits;
-}
 
 async function sendSmsGift({ sender_name, recipient_contact, verse_text, verse_ref, returnLink }) {
   const sid = process.env.TWILIO_ACCOUNT_SID;
@@ -33,7 +27,8 @@ async function sendSmsGift({ sender_name, recipient_contact, verse_text, verse_r
   }
 
   const to = normalizePhone(recipient_contact);
-  const body = `${sender_name} sent you a verse: "${verse_text}"${verse_ref ? ' - ' + verse_ref : ''}. View it: ${returnLink}`;
+  if (!to) throw new Error('Invalid phone number');
+  const body = `${sender_name} sent you a verse: "${verse_text}"${verse_ref ? ' - ' + verse_ref : ''}. View it: ${returnLink} Reply STOP to opt out.`;
 
   const auth = Buffer.from(`${sid}:${token}`).toString('base64');
   const params = new URLSearchParams();
@@ -105,8 +100,8 @@ async function sendVerseGift({ sender_name, recipient_name, recipient_contact, p
   const returnLink = `${siteUrl}/g/${giftId}`;
 
   if (!isEmail) {
-    await sendSmsGift({ sender_name, recipient_contact, verse_text, verse_ref, returnLink });
-    return { giftId, shareLink: returnLink, isEmail };
+    const sms = await sendSmsGift({ sender_name, recipient_contact, verse_text, verse_ref, returnLink });
+    return { giftId, shareLink: returnLink, isEmail, sid: sms.sid };
   }
 
   const apiKey = process.env.RESEND_API_KEY;
