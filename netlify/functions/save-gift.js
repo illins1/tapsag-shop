@@ -4,6 +4,7 @@
 
 const { withStore } = require('./_store');
 const { moderate } = require('./_moderate');
+const { isLibraryVerse, NOT_IN_LIBRARY } = require('./_verse-check');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -27,6 +28,10 @@ exports.handler = async (event) => {
   // Netlify Blobs supports large values, but keep a sane ceiling (~18MB base64).
   if (mediaData.length > 18_000_000) {
     return { statusCode: 413, body: JSON.stringify({ error: 'Media file too large. Try a shorter video or a photo instead.' }) };
+  }
+
+  if (!isLibraryVerse(verse_ref, verse_text)) {
+    return { statusCode: 422, body: JSON.stringify({ error: NOT_IN_LIBRARY }) };
   }
 
   // Content safety: note + names as text, photo itself or 3 video stills as images.

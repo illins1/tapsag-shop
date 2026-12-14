@@ -3,6 +3,7 @@
 // Calls Stripe's REST API directly (no stripe npm package needed).
 
 const crypto = require('crypto');
+const { isLibraryVerse, NOT_IN_LIBRARY } = require('./_verse-check');
 const CONSENT_VERSION = '2026-12-v1';
 const { smsReady, normalizePhone, isOwner } = require('./_sms');
 const { withStore } = require('./_store');
@@ -58,6 +59,10 @@ exports.handler = async (event) => {
     return { statusCode: 500, body: JSON.stringify({ error: 'Could not start checkout. Please try again.' }) };
   }
   if (!gift) return { statusCode: 404, body: JSON.stringify({ error: 'Gift not found' }) };
+
+  if (!isLibraryVerse(gift.verse_ref, gift.verse_text)) {
+    return { statusCode: 422, body: JSON.stringify({ error: NOT_IN_LIBRARY }) };
+  }
 
   // Consent evidence: when, which gift, which wording. The number is stored only as a hash.
   try {

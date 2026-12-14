@@ -14,6 +14,7 @@
 const { sendVerseGift } = require('./_omnisend-send');
 const { withStore } = require('./_store');
 const { moderate } = require('./_moderate');
+const { isLibraryVerse, NOT_IN_LIBRARY } = require('./_verse-check');
 
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 const GIFT_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
@@ -85,6 +86,7 @@ exports.handler = async function (event) {
       // Only the saved (moderated) recipient name or the generic "Friend" is allowed.
       if (gift.recipient_name !== 'Friend') gift.recipient_name = cap(rec.recipient_name, 60) || 'Friend';
       gift.gift_id = giftId;
+      if (!isLibraryVerse(gift.verse_ref, gift.verse_text)) return fail(422, NOT_IN_LIBRARY);
       rec.sends = (rec.sends || 0) + 1;
       await withStore(event, (store) => store.setJSON(giftId, rec));
     } catch (err) {
@@ -92,7 +94,8 @@ exports.handler = async function (event) {
       return fail(500, 'Could not send right now. Please try again.');
     }
   } else {
-    // No saved gift: moderate the text ourselves before anything is emailed.
+    // No saved gift: check the verse and moderate the text before anything is emailed.
+    if (!isLibraryVerse(gift.verse_ref, gift.verse_text)) return fail(422, NOT_IN_LIBRARY);
     const check = await moderate({ texts: [gift.personal_note, gift.sender_name, gift.recipient_name] });
     if (!check.ok) return fail(422, check.reason);
   }

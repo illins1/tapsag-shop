@@ -4,12 +4,20 @@
 const { isOwner } = require('./_sms');
 const { withStore } = require('./_store');
 
-const EVENTS = ['visit', 'gift_open', 'gift_created', 'pass_create', 'pass_share', 'pass_email', 'pass_copy'];
+const EVENTS = ['visit', 'gift_open', 'gift_created', 'pass_create', 'pass_share', 'pass_text', 'pass_email', 'pass_copy'];
 const SOURCES = ['direct', 'instagram', 'tiktok', 'youtube', 'facebook', 'x', 'linkedin', 'gift', 'other'];
 
+// Only the Command Center page may read counts from another origin, and only with the owner key.
+const DASHBOARD = 'https://illins1.github.io';
+
 exports.handler = async (event) => {
+  const cors = (event.headers && event.headers.origin) === DASHBOARD
+    ? { 'Access-Control-Allow-Origin': DASHBOARD, 'Access-Control-Allow-Methods': 'GET, OPTIONS',
+        'Access-Control-Allow-Headers': 'X-Owner-Key', Vary: 'Origin' }
+    : {};
+  if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: cors, body: '' };
   if (event.httpMethod === 'GET') {
-    if (!isOwner(event)) return { statusCode: 401, body: 'Not allowed' };
+    if (!isOwner(event)) return { statusCode: 401, headers: cors, body: 'Not allowed' };
     const days = {};
     await withStore(event, async (s) => {
       for (let i = 0; i < 30; i++) {
@@ -18,7 +26,7 @@ exports.handler = async (event) => {
         if (rec) days[d] = rec;
       }
     });
-    return { statusCode: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(days) };
+    return { statusCode: 200, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(days) };
   }
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
   let b;

@@ -332,6 +332,8 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
     <p>Pass along a little encouragement. Create a Scripture gift for someone you care about.</p>
     <a class="send-btn" href="/?src=gift" onclick="track('pass_create')">Send a Scripture Gift</a>
     <button class="ghost-btn" onclick="track('pass_share');shareGiftView()">&#x1F4E4; Share This Gift</button>
+    <a class="ghost-btn" id="passText" href="sms:" onclick="track('pass_text')">&#x1F4AC; Send by Text</a>
+    <button class="ghost-btn" id="passContact" style="display:none;" onclick="pickContact()">&#x1F464; Choose a Contact</button>
     <a class="ghost-btn" id="passEmail" href="mailto:" onclick="track('pass_email')">&#x1F4E7; Send by Email</a>
     <button class="ghost-btn" onclick="track('pass_copy');copyGiftLink(this)">&#x1F517; Copy Gift Link</button>
   </section>
@@ -697,6 +699,17 @@ function shareGiftView(){
   if(navigator.share){ navigator.share({ title:"A Verse Gift on Tapsag", text:text.trim(), url }).catch(()=>{}); }
   else navigator.clipboard.writeText(url).then(()=>toast("Link copied — paste it anywhere")).catch(()=>toast(url));
 }
+let smsBody="";
+// The person picks one contact; the number goes only into their own messaging app and is never sent to Tapsag.
+async function pickContact(){
+  try{
+    const picked = await navigator.contacts.select(["tel"], {multiple:false});
+    const num = picked && picked[0] && picked[0].tel && picked[0].tel[0];
+    if(!num) return;
+    track("pass_text");
+    window.location.href = "sms:" + num.replace(/[^0-9+]/g,"") + "?&body=" + smsBody;
+  }catch(_){ toast("Use Send by Text instead"); }
+}
 function initGiftView(){
   const m = window.location.pathname.match(/^\/g\/([^/]+)/);
   if(!m) return false;
@@ -734,6 +747,10 @@ function initGiftView(){
       const link = location.href.split("?")[0];
       document.getElementById("passEmail").href = "mailto:?subject=" + encodeURIComponent("A Scripture gift to encourage you") +
         "&body=" + encodeURIComponent("I wanted to share this with you:\n" + link + "\n\nCreate your own at https://tapsag.shop");
+      smsBody = encodeURIComponent("I wanted to pass this blessing to you: " + link);
+      document.getElementById("passText").href = "sms:?&body=" + smsBody;
+      // Optional: only some browsers (mainly Android Chrome) can pick a contact.
+      if(navigator.contacts && navigator.contacts.select) document.getElementById("passContact").style.display = "";
       document.getElementById("passOn").style.display = "block";
       document.getElementById("passFallback").style.display = "none";
       track("gift_open");
