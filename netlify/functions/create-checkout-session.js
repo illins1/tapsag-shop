@@ -2,7 +2,9 @@
 // Creates a Stripe Checkout Session for the $1.99 paid SMS-delivery path.
 // Calls Stripe's REST API directly (no stripe npm package needed).
 
-const { smsReady, normalizePhone } = require('./_sms');
+const crypto = require('crypto');
+const CONSENT_VERSION = '2026-12-v1';
+const { smsReady, normalizePhone, isOwner } = require('./_sms');
 const { withStore } = require('./_store');
 
 exports.handler = async (event) => {
@@ -11,11 +13,16 @@ exports.handler = async (event) => {
   }
 
   // Closed until Twilio + Stripe are fully set up and SMS_ENABLED=true. See _sms.js.
-  if (!smsReady()) {
+  // Owner requests are ALWAYS Stripe test mode: separate test key, never a real charge.
+  const ownerTest = isOwner(event);
+  if (!ownerTest && !smsReady()) {
     return { statusCode: 503, body: JSON.stringify({ error: 'Text delivery is coming soon.' }) };
   }
 
-  const secretKey = process.env.STRIPE_SECRET_KEY;
+  const secretKey = ownerTest ? process.env.STRIPE_TEST_SECRET_KEY : process.env.STRIPE_SECRET_KEY;
+  if (ownerTest && !String(secretKey || '').startsWith('sk_test_')) {
+    return { statusCode: 503, body: JSON.stringify({ error: 'Owner test needs STRIPE_TEST_SECRET_KEY (a test-mode key).' }) };
+  }
   if (!secretKey) {
     return { statusCode: 500, body: JSON.stringify({ error: 'Server not configured: missing STRIPE_SECRET_KEY' }) };
   }
@@ -30,6 +37,9 @@ exports.handler = async (event) => {
   const { sender_name, recipient_name, recipient_contact, gift_id } = data || {};
   if (!sender_name || !recipient_name || !recipient_contact) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Missing required fields' }) };
+  }
+  if (data.sms_consent !== true) {
+    return { statusCode: 400, body: JSON.stringify({ error: 'Please confirm you have permission to text this person.' }) };
   }
   const phone = normalizePhone(recipient_contact);
   if (!phone) {
@@ -49,6 +59,17 @@ exports.handler = async (event) => {
   }
   if (!gift) return { statusCode: 404, body: JSON.stringify({ error: 'Gift not found' }) };
 
+  // Consent evidence: when, which gift, which wording. The number is stored only as a hash.
+  try {
+    await withStore(event, (store) => store.setJSON('consent-' + gift_id, {
+      at: new Date().toISOString(), wording: CONSENT_VERSION, test: ownerTest,
+      phone_sha256: crypto.createHash('sha256').update(phone).digest('hex'),
+    }));
+  } catch (e) {
+    console.error('consent record error:', e && e.message);
+    return { statusCode: 500, body: JSON.stringify({ error: 'Could not start checkout. Please try again.' }) };
+  }
+
   const siteUrl = process.env.URL || 'https://tapsag.shop';
 
   const params = new URLSearchParams();
@@ -61,6 +82,7 @@ exports.handler = async (event) => {
   params.append('line_items[0][quantity]', '1');
   params.append('metadata[recipient_contact]', phone);
   params.append('metadata[gift_id]', gift_id);
+  if (ownerTest) params.append('metadata[owner_test]', '1');
 
   try {
     const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {

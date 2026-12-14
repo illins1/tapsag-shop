@@ -11,14 +11,14 @@
 <meta property="og:site_name" content="TAPSAG">
 <meta property="og:title" content="TAPSAG — Share a Verse">
 <meta property="og:description" content="Send a photo or video with a Scripture verse and personal note as a gift. Share encouragement with TAPSAG.">
-<meta property="og:image" content="https://raw.githubusercontent.com/illins1/Elijah-os/main/tapsag-brand-kit/post-1080x1080.png">
+<meta property="og:image" content="https://tapsag.shop/og-gift.png">
 <meta property="og:image:width" content="1080">
 <meta property="og:image:height" content="1080">
 <meta property="og:image:alt" content="TAPSAG Scripture gift brand artwork">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TAPSAG — Share a Verse">
 <meta name="twitter:description" content="Send a photo or video with a Scripture verse and personal note as a gift. Share encouragement with TAPSAG.">
-<meta name="twitter:image" content="https://raw.githubusercontent.com/illins1/Elijah-os/main/tapsag-brand-kit/post-1080x1080.png">
+<meta name="twitter:image" content="https://tapsag.shop/og-gift.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -155,6 +155,11 @@ body::before{content:"";position:fixed;top:0;left:50%;transform:translateX(-50%)
 .sec-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
 .sec-lbl::after{content:"";flex:1;height:1px;background:var(--line);}
 
+.pass{text-align:center;}
+.pass h2{font-family:'Cormorant Garamond',serif;font-size:26px;line-height:1.25;margin:4px 0 8px;}
+.pass p{font-size:14px;line-height:1.55;color:var(--t2);margin:0 0 14px;}
+.pass .send-btn,.pass .ghost-btn{text-decoration:none;justify-content:center;margin-top:8px;}
+.pass .ghost-btn{color:var(--txt);}
 .post{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px;}
 .post-h{display:flex;align-items:center;gap:10px;padding:12px 14px;}
 .post-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--gd),var(--gl));color:#08070F;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;flex:none;}
@@ -322,8 +327,15 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
       </div>
     </div>
   </article>
-  <button class="reset-btn" style="margin-bottom:12px;" onclick="shareGiftView()">&#x1F4E4; Share this gift with others</button>
-  <a href="/" class="reset-btn" style="text-decoration:none;">Send Your Own Verse Gift</a>
+  <section class="vcard pass" id="passOn" style="display:none;">
+    <h2>Someone made your day. Make someone else&rsquo;s.</h2>
+    <p>Pass along a little encouragement. Create a Scripture gift for someone you care about.</p>
+    <a class="send-btn" href="/?src=gift" onclick="track('pass_create')">Send a Scripture Gift</a>
+    <button class="ghost-btn" onclick="track('pass_share');shareGiftView()">&#x1F4E4; Share This Gift</button>
+    <a class="ghost-btn" id="passEmail" href="mailto:" onclick="track('pass_email')">&#x1F4E7; Send by Email</a>
+    <button class="ghost-btn" onclick="track('pass_copy');copyGiftLink(this)">&#x1F517; Copy Gift Link</button>
+  </section>
+  <a href="/?src=gift" class="reset-btn" id="passFallback" style="text-decoration:none;">Send Your Own Verse Gift</a>
 </main>
 
 <main class="pg" id="mainApp">
@@ -435,7 +447,8 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
         <div class="field"><label>Recipient</label><input type="text" id="toNameS" placeholder="To..."></div>
       </div>
       <div class="field"><label>Their Phone &#x2731;</label><input type="tel" id="toPhone" placeholder="+1 (555) 000-0000"></div>
-      <p class="soc-note">US and Canada numbers. Only text someone you know who is happy to hear from you. They can reply STOP to opt out.</p>
+      <label class="soc-note" style="display:flex;gap:10px;align-items:flex-start;min-height:44px;"><input type="checkbox" id="smsConsent" style="width:24px;height:24px;flex-shrink:0;"><span>I have this person&rsquo;s permission to send them this one-time TAPSAG gift text.</span></label>
+      <p class="soc-note">US and Canada numbers. Msg &amp; data rates may apply. They can reply STOP to opt out or HELP for help. No permission yet? Use the free Social DM tab. <a href="#terms" onclick="showTerms()" style="color:var(--gl);">Terms</a> &middot; <a href="#privacy" onclick="showPrivacy()" style="color:var(--gl);">Privacy</a></p>
     </div>
 
     <div class="del-panel" id="pan-social">
@@ -517,8 +530,8 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
       <h2>Privacy Policy</h2>
       <p><strong>Effective:</strong> December 2026</p>
       <p>When you create a gift, Tapsag stores the photo or video, verse, names, personal note and any replies so the gift link works. Anyone who has the link can view the gift. A recipient&#39;s email address is used to deliver it.</p>
-      <p>Email delivery is powered by Resend. Text, images and video frames may be checked by OpenAI to block inappropriate content. Omnisend measures site visits, and IP addresses are used to limit abuse. We do not sell your personal data.</p>
-      <p class="sms-soon-copy" data-live="Text delivery uses Twilio, with payments processed by Stripe. Recipient phone numbers are used only to deliver the gift and are not sold or shared for marketing. Message and data rates may apply. Reply STOP to opt out.">Text (SMS) delivery is coming soon, with payments processed by Stripe.</p>
+      <p>Email delivery is powered by Resend. Text, images and video frames may be checked by OpenAI to block inappropriate content. Omnisend measures site visits, and IP addresses are used to limit abuse. We also count visits and share-button taps by traffic source, without cookies, names or gift details. We do not sell your personal data.</p>
+      <p class="sms-soon-copy" data-live="Text delivery uses Twilio, with payments processed by Stripe. Recipient phone numbers are used only to deliver the gift and are not sold or shared for marketing. We keep a record of the sender&#39;s permission confirmation. Message and data rates may apply. Reply STOP to opt out.">Text (SMS) delivery is coming soon, with payments processed by Stripe.</p>
       <p>To have a gift removed or to stop receiving gift emails, contact us.</p>
       <p>Questions: <a href="mailto:tapsag1940@gmail.com">tapsag1940@gmail.com</a></p>
     </div>
@@ -718,6 +731,12 @@ function initGiftView(){
       document.getElementById("gvAv").textContent = (fn.trim()[0] || "T").toUpperCase();
       document.getElementById("gvNoteBy").textContent = fn;
       renderComments(g.comments);
+      const link = location.href.split("?")[0];
+      document.getElementById("passEmail").href = "mailto:?subject=" + encodeURIComponent("A Scripture gift to encourage you") +
+        "&body=" + encodeURIComponent("I wanted to share this with you:\n" + link + "\n\nCreate your own at https://tapsag.shop");
+      document.getElementById("passOn").style.display = "block";
+      document.getElementById("passFallback").style.display = "none";
+      track("gift_open");
     })
     .catch(() => {
       document.getElementById("gvVerse").textContent = "This gift could not be found.";
@@ -726,8 +745,18 @@ function initGiftView(){
   return true;
 }
 
+// Anonymous source counts (no cookies, no personal data). See netlify/functions/track.js.
+const SRC=(function(){
+  const q=new URLSearchParams(location.search).get("src");
+  try{ if(q) sessionStorage.setItem("src",q); return q||sessionStorage.getItem("src")||"direct"; }catch(_){ return q||"direct"; }
+})();
+function track(ev){
+  try{ fetch("/.netlify/functions/track",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({event:ev,src:SRC})}).catch(()=>{}); }catch(_){}
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   if(initGiftView()) return;
+  track("visit");
   renderV(V);
 });
 
@@ -1012,6 +1041,9 @@ function unlockSms(){
   document.querySelectorAll(".sms-soon-copy").forEach(e=>e.textContent=e.dataset.live);
 }
 fetch("/.netlify/functions/sms-status").then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.enabled) unlockSms(); }).catch(()=>{});
+// Owner-only checkout test: tapsag.shop/#ownertest=OWNER_KEY. The server still verifies the key.
+const ownerTestKey=(location.hash.match(/^#ownertest=(.+)$/)||[])[1];
+if(ownerTestKey) unlockSms();
 function setDel(el,mode){
   if(mode==="sms" && !smsLive){ toast("Text delivery is coming soon"); return; }
   delMode=mode;
@@ -1097,6 +1129,7 @@ function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 function mainSend(){
   if(videoBusy){ toast("Still getting your video ready…"); return; }
   if(!sel){ toast("Select a scripture first"); document.getElementById("vsearch").scrollIntoView({behavior:"smooth"}); return; }
+  if(delMode==="sms" && !document.getElementById("smsConsent").checked){ toast("Please confirm you have permission to text them"); return; }
   if(delMode==="sms") openReview("sms");
   else if(delMode==="social") copyMsg();
   else openReview("email");
@@ -1251,6 +1284,7 @@ async function sendEmail(){
     }));
     const okCount=results.filter(r=>r.ok).length;
     if(okCount){
+      track("gift_created");
       if(okCount<recipients.length) toast(okCount+" of "+recipients.length+" sent — check the others");
       if(giftId) window.location.href = "/success.html?gift_id="+encodeURIComponent(giftId);
       else showSucc("email",te);
@@ -1265,6 +1299,7 @@ async function sendSMS(){
   const fn=document.getElementById("fromNameS").value.trim()||"A friend";
   const tn=document.getElementById("toNameS").value.trim()||"You";
   if(!ph){ toast("Enter recipient phone number"); return; }
+  if(!document.getElementById("smsConsent").checked){ toast("Please confirm you have permission to text them"); return; }
   const btn=document.getElementById("sendBtn");
   btn.innerHTML="<span class=\"spin\"></span>\u00a0Starting checkout\u2026"; btn.disabled=true;
   try{
@@ -1276,7 +1311,7 @@ async function sendSMS(){
       toast("Add a photo or video first"); btn.disabled=false; updateBtn(); return;
     }
     const res=await fetch("/.netlify/functions/create-checkout-session",{
-      method:"POST", headers:{"Content-Type":"application/json"},
+      method:"POST", headers:{"Content-Type":"application/json", ...(ownerTestKey?{"X-Owner-Key":decodeURIComponent(ownerTestKey)}:{})},
       body:JSON.stringify({
         sender_name: fn,
         recipient_name: tn,
@@ -1284,7 +1319,8 @@ async function sendSMS(){
         personal_note: document.getElementById("msgField").value,
         verse_text: sel.t,
         verse_ref: sel.r,
-        gift_id: giftId
+        gift_id: giftId,
+        sms_consent: document.getElementById("smsConsent").checked
       }),
     });
     let data = {};

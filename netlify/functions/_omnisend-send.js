@@ -28,7 +28,8 @@ async function sendSmsGift({ sender_name, recipient_contact, verse_text, verse_r
 
   const to = normalizePhone(recipient_contact);
   if (!to) throw new Error('Invalid phone number');
-  const body = `${sender_name} sent you a verse: "${verse_text}"${verse_ref ? ' - ' + verse_ref : ''}. View it: ${returnLink} Reply STOP to opt out.`;
+  const who = String(sender_name).replace(/\s+/g, ' ').slice(0, 60);
+  const body = `TAPSAG: ${who} sent you a Scripture gift. "${verse_text}"${verse_ref ? ' - ' + verse_ref : ''} View: ${returnLink} Msg&data rates may apply. Reply STOP to opt out, HELP for help.`;
 
   const auth = Buffer.from(`${sid}:${token}`).toString('base64');
   const params = new URLSearchParams();

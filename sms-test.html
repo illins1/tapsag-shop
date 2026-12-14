@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>TAPSAG private SMS test</title>
+<style>body{background:#211F3A;color:#F6F1E3;font:16px system-ui,sans-serif;max-width:420px;margin:0 auto;padding:24px 16px}input,button{width:100%;box-sizing:border-box;min-height:52px;border-radius:10px;font-size:16px;margin-top:10px}input{background:#35325A;color:#fff;border:1px solid #9C7D32;padding:0 12px}button{background:#D8B656;border:0;font-weight:700}pre{white-space:pre-wrap}</style></head>
+<body><h2>Private SMS test</h2><p>Sends one text to the test number saved in Netlify. It cannot text anyone else.</p>
+<input id="k" type="password" placeholder="Owner key" autocomplete="off"><button id="go">Send test text</button><button id="st">Show share counts (30 days)</button><pre id="o"></pre>
+<script>
+const o=document.getElementById('o');
+async function call(url,method){const r=await fetch(url,{method,headers:{'X-Owner-Key':document.getElementById('k').value}});return r.json();}
+document.getElementById('go').onclick=async()=>{
+  o.textContent='Sending...';
+  try{
+    let d=await call('/.netlify/functions/sms-test','POST'); o.textContent=JSON.stringify(d,null,1);
+    for(let i=0;d.sid&&i<10&&!['delivered','undelivered','failed'].includes(d.status);i++){
+      await new Promise(r=>setTimeout(r,4000));
+      d=await call('/.netlify/functions/sms-test?sid='+d.sid,'GET'); o.textContent=JSON.stringify(d,null,1);
+    }
+  }catch(e){o.textContent='Error: '+e.message;}
+};
+document.getElementById('st').onclick=async()=>{
+  try{ o.textContent=JSON.stringify(await call('/.netlify/functions/track','GET'),null,1); }catch(e){o.textContent='Not allowed or no data.';}
+};
+</script></body></html>

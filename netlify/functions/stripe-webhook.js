@@ -32,13 +32,11 @@ exports.handler = async (event) => {
 
   const rawBody = event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf8') : event.body;
 
-  let validSig = false;
-  try {
-    validSig = verifyStripeSignature(rawBody, sigHeader, webhookSecret);
-  } catch (e) {
-    validSig = false;
-  }
-  if (!validSig) {
+  const matches = (secret) => {
+    try { return !!secret && verifyStripeSignature(rawBody, sigHeader, secret); } catch (e) { return false; }
+  };
+  const fromTestEndpoint = matches(process.env.STRIPE_TEST_WEBHOOK_SECRET);
+  if (!fromTestEndpoint && !matches(webhookSecret)) {
     return { statusCode: 400, body: 'Invalid signature' };
   }
 
@@ -51,6 +49,11 @@ exports.handler = async (event) => {
   if (paidEvent && session.payment_status === 'paid' && meta.gift_id) {
     const key = 'sms-' + meta.gift_id;
     const sessionKey = 'paid-' + String(session.id || '').replace(/[^A-Za-z0-9_]/g, '');
+    // Test-mode payments prove checkout + webhook only. They never send a text.
+    if (fromTestEndpoint || session.livemode === false || meta.owner_test === '1') {
+      console.log('TEST payment verified, no text sent:', session.id);
+      return { statusCode: 200, body: JSON.stringify({ received: true, test: true }) };
+    }
     try {
       // Stripe can deliver the same event twice: never text twice for one payment.
       const done = await withStore(event, (s) => s.get(sessionKey, { type: 'json' }));
