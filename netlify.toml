@@ -12,3 +12,13 @@
   from = "/g/*"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/start"
+  to = "/start.html"
+  status = 200
+
+[[redirects]]
+  from = "/start/"
+  to = "/start.html"
+  status = 200

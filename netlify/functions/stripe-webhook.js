@@ -13,6 +13,8 @@ function verifyStripeSignature(payload, sigHeader, secret) {
       return [k, v];
     })
   );
+  const age = Math.abs(Date.now() / 1000 - Number(parts.t));
+  if (!Number.isFinite(age) || age > 300) return false; // stale or malformed timestamp: replay protection
   const signedPayload = `${parts.t}.${payload}`;
   const expected = crypto.createHmac('sha256', secret).update(signedPayload, 'utf8').digest('hex');
   return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(parts.v1 || ''));

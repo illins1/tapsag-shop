@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#211F3A">
+<title>Get Started — TAPSAG</title>
+<meta name="description" content="Send your first Scripture gift in under a minute, or tell us about your church. TAPSAG: Take A Picture, Send A Gift.">
+<link rel="canonical" href="https://tapsag.shop/start">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TAPSAG">
+<meta property="og:title" content="Get Started — TAPSAG">
+<meta property="og:description" content="Take a picture, pick a verse, send a gift. Free by email.">
+<meta property="og:image" content="https://tapsag.shop/og-gift.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#211F3A;--card:#2B2849;--inp:#35325A;--line:rgba(228,199,107,.28);--gold:#D8B656;--gl:#F0D580;--glow:rgba(228,199,107,.16);--glowb:rgba(228,199,107,.3);--txt:#F6F1E3;--t2:#B9AF9A;--t3:#847B68;--grn:#27AE72;--err:#FF8A80;--h:50px;--r:13px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:radial-gradient(ellipse at 50% 0%,#3B3770 0%,var(--bg) 60%) fixed,var(--bg);color:var(--txt);font-family:Inter,sans-serif;min-height:100dvh;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:54px;background:rgba(33,31,58,.97);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;}
+.logo{display:flex;align-items:center;gap:9px;}
+.lm{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#8A6E2A,#E4C76B);display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:700;color:#08070F;}
+.ln{font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:700;}
+.home{font-size:12px;font-weight:700;color:var(--gl);padding:12px 4px;}
+.pg{max-width:450px;margin:0 auto;padding:0 14px 60px;}
+.hero{padding:26px 0 14px;text-align:center;}
+.eye{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:var(--gold);margin-bottom:7px;}
+h1{font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:700;line-height:1.2;margin-bottom:8px;}
+h1 em{color:var(--gl);font-style:italic;}
+.sub{color:var(--t2);font-size:14px;line-height:1.65;max-width:320px;margin:0 auto;}
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:3px;gap:2px;margin:18px 0 14px;}
+.tab{flex:1;min-height:44px;border-radius:18px;border:none;background:transparent;color:var(--t2);font-size:13px;font-weight:700;cursor:pointer;}
+.tab.on{background:var(--glow);color:var(--gl);border:1px solid var(--glowb);}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;}
+.steps{list-style:none;margin:0 0 16px;}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:7px 0;font-size:14px;line-height:1.5;color:var(--txt);}
+.steps b{flex:0 0 26px;height:26px;border-radius:50%;background:var(--glow);border:1px solid var(--glowb);color:var(--gl);font-size:12px;display:flex;align-items:center;justify-content:center;}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--h);border-radius:var(--r);border:none;background:linear-gradient(135deg,#8A6E2A,#E4C76B);color:#08070F;font-weight:800;font-size:15px;cursor:pointer;text-align:center;}
+.btn[disabled]{opacity:.6;cursor:wait;}
+.or{display:flex;align-items:center;gap:10px;color:var(--t3);font-size:12px;margin:18px 0 12px;}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line);}
+label{display:block;font-size:12px;font-weight:600;color:var(--t2);margin:12px 0 5px;}
+input,textarea{width:100%;min-height:var(--h);background:var(--inp);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:16px;padding:0 12px;}
+textarea{padding:12px;min-height:84px;resize:vertical;}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
+.consent{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:12px;line-height:1.5;color:var(--t2);}
+.consent input{width:24px;min-height:24px;height:24px;flex:0 0 24px;accent-color:#D8B656;margin-top:1px;}
+.consent span{padding:2px 0;}
+.msg{min-height:20px;font-size:13px;margin:12px 0 10px;line-height:1.4;}
+.msg.err{color:var(--err);}
+.done{text-align:center;padding:10px 4px;}
+.done h2{font-family:"Cormorant Garamond",serif;font-size:26px;margin-bottom:8px;}
+.done p{color:var(--t2);font-size:14px;line-height:1.6;margin-bottom:16px;}
+.note{color:var(--t3);font-size:11px;line-height:1.6;text-align:center;margin-top:16px;}
+.note a{color:var(--gl);}
+[hidden]{display:none!important;}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="logo" href="/?src=start"><span class="lm">T</span><span class="ln">TAPSAG</span></a>
+  <a class="home" href="/?src=start">Open TAPSAG &rsaquo;</a>
+</div>
+<main class="pg">
+  <section class="hero">
+    <div class="eye">Take A Picture, Send A Gift</div>
+    <h1>Give someone a <em>word of encouragement</em></h1>
+    <p class="sub">A photo or short video, a Scripture and a personal note, sent as a gift. Free by email.</p>
+  </section>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="How will you use TAPSAG?">
+    <button class="tab on" id="tabSender" role="tab" aria-selected="true" type="button">For me</button>
+    <button class="tab" id="tabChurch" role="tab" aria-selected="false" type="button">For my church</button>
+  </div>
+
+  <!-- Gift senders -->
+  <section class="box" id="paneSender">
+    <ol class="steps">
+      <li><b>1</b><span>Take a picture or a short video, or choose one.</span></li>
+      <li><b>2</b><span>Pick a Scripture and add your note.</span></li>
+      <li><b>3</b><span>Send it free by email and the gift is on its way.</span></li>
+    </ol>
+    <a class="btn" id="ctaSend" href="/?src=start">Send my first gift</a>
+    <div class="or">or get a reminder</div>
+    <form id="fSender" novalidate>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label for="sName">Your name</label>
+      <input id="sName" name="name" autocomplete="name" maxlength="80" required>
+      <label for="sEmail">Email</label>
+      <input id="sEmail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required>
+      <label class="consent"><input type="checkbox" name="consent"><span>Email me a link to send my first gift, and occasional TAPSAG encouragement. I can reply &ldquo;unsubscribe&rdquo; any time.</span></label>
+      <p class="msg" role="status" aria-live="polite"></p>
+      <button class="btn" type="submit">Email me the link</button>
+    </form>
+  </section>
+
+  <!-- Churches -->
+  <section class="box" id="paneChurch" hidden>
+    <p class="sub" style="max-width:none;margin:0 0 4px;text-align:left;">TAPSAG for Churches is on the way: your own branded TAPSAG so your people can encourage each other. Tell us about your church and we will reach out personally.</p>
+    <form id="fChurch" novalidate>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label for="cName">Your name</label>
+      <input id="cName" name="name" autocomplete="name" maxlength="80" required>
+      <label for="cOrg">Church or organization</label>
+      <input id="cOrg" name="org" autocomplete="organization" maxlength="120" required>
+      <label for="cEmail">Email</label>
+      <input id="cEmail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required>
+      <label for="cPhone">Phone <span style="font-weight:400;color:var(--t3)">(optional)</span></label>
+      <input id="cPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30">
+      <label for="cMsg">Anything we should know? <span style="font-weight:400;color:var(--t3)">(optional)</span></label>
+      <textarea id="cMsg" name="message" maxlength="500"></textarea>
+      <label class="consent"><input type="checkbox" name="consent"><span>You may contact me by email or phone about TAPSAG for Churches.</span></label>
+      <p class="msg" role="status" aria-live="polite"></p>
+      <button class="btn" type="submit">Tell TAPSAG about my church</button>
+    </form>
+  </section>
+
+  <section class="box done" id="done" hidden>
+    <h2 id="doneTitle">Thank you</h2>
+    <p id="doneText"></p>
+    <a class="btn" href="/?src=start">Send a gift now</a>
+  </section>
+
+  <p class="note">We use your details only to reply to you and are not selling them. To have yours removed, email <a href="mailto:tapsag1940@gmail.com">tapsag1940@gmail.com</a>. See the Privacy Policy on <a href="/?src=start">tapsag.shop</a>.</p>
+</main>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var SRC=(function(){
+    var q=new URLSearchParams(location.search).get("src");
+    try{ if(q) sessionStorage.setItem("src",q); return q||sessionStorage.getItem("src")||"direct"; }catch(_){ return q||"direct"; }
+  })();
+  function track(ev){
+    try{ fetch("/.netlify/functions/track",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({event:ev,src:SRC})}).catch(function(){}); }catch(_){}
+  }
+  track("start_visit");
+  $("ctaSend").addEventListener("click",function(){track("start_cta");});
+
+  function show(which){
+    var s=which==="sender";
+    $("paneSender").hidden=!s; $("paneChurch").hidden=s; $("done").hidden=true;
+    $("tabSender").classList.toggle("on",s); $("tabChurch").classList.toggle("on",!s);
+    $("tabSender").setAttribute("aria-selected",s); $("tabChurch").setAttribute("aria-selected",!s);
+  }
+  $("tabSender").onclick=function(){show("sender");};
+  $("tabChurch").onclick=function(){show("church");};
+  if(location.hash==="#church") show("church");
+
+  var EMAIL=/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
+  function wire(form,type){
+    var msg=form.querySelector(".msg"), btn=form.querySelector("button[type=submit]");
+    form.addEventListener("submit",function(e){
+      e.preventDefault(); msg.className="msg"; msg.textContent="";
+      var f=form.elements, body={type:type,src:SRC,website:f.website.value,name:f.name.value.trim(),email:f.email.value.trim(),consent:f.consent.checked};
+      if(type==="church"){ body.org=f.org.value.trim(); body.phone=f.phone.value.trim(); body.message=f.message.value.trim(); }
+      function bad(t,el){ msg.className="msg err"; msg.textContent=t; if(el) el.focus(); }
+      if(!body.name) return bad("Please enter your name.",f.name);
+      if(type==="church"&&!body.org) return bad("Please enter your church or organization.",f.org);
+      if(!EMAIL.test(body.email)) return bad("Check your email address.",f.email);
+      if(!body.consent) return bad("Please tick the box so we may contact you.",f.consent);
+      btn.disabled=true; var old=btn.textContent; btn.textContent="Sending...";
+      fetch("/.netlify/functions/save-lead",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+        .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
+        .then(function(res){
+          if(!res.ok) throw new Error(res.j.error||"Something went wrong. Please try again.");
+          $("paneSender").hidden=true; $("paneChurch").hidden=true;
+          $("doneTitle").textContent=type==="church"?"We received your interest":"Check your email";
+          $("doneText").textContent=type==="church"?"Thank you. We will reach out to you personally.":"We sent you a link to send your first gift.";
+          $("tabs").hidden=true; $("done").hidden=false; window.scrollTo({top:0,behavior:"smooth"});
+        })
+        .catch(function(err){ bad(err.message||"Something went wrong. Please try again."); })
+        .then(function(){ btn.disabled=false; btn.textContent=old; });
+    });
+  }
+  wire($("fSender"),"sender"); wire($("fChurch"),"church");
+})();
+</script>
+</body>
+</html>

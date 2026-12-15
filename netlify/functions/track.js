@@ -4,8 +4,8 @@
 const { isOwner } = require('./_sms');
 const { withStore } = require('./_store');
 
-const EVENTS = ['visit', 'gift_open', 'gift_created', 'pass_create', 'pass_share', 'pass_text', 'pass_email', 'pass_copy'];
-const SOURCES = ['direct', 'instagram', 'tiktok', 'youtube', 'facebook', 'x', 'linkedin', 'gift', 'other'];
+const EVENTS = ['visit', 'gift_open', 'gift_created', 'pass_create', 'pass_share', 'pass_text', 'pass_email', 'pass_copy', 'start_visit', 'start_cta'];
+const SOURCES = ['direct', 'instagram', 'tiktok', 'youtube', 'facebook', 'x', 'linkedin', 'gift', 'start', 'other'];
 
 // Only the Command Center page may read counts from another origin, and only with the owner key.
 const DASHBOARD = 'https://illins1.github.io';
