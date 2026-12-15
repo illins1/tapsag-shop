@@ -1,0 +1,16 @@
+# TAPSAG public discovery rules
+User-agent: *
+Allow: /
+
+# AI answer/search crawlers
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: Bingbot
+Allow: /
+
+# User-created gift pages may contain personal content; do not list them in the sitemap.
+Sitemap: https://tapsag.shop/sitemap.xml
