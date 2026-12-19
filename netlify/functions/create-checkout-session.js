@@ -46,6 +46,25 @@ exports.handler = async (event) => {
   if (!phone) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Enter a 10-digit US or Canada phone number' }) };
   }
+  // Optional: refuse landlines before anyone pays. Off unless SMS_LOOKUP=true, because Twilio
+  // charges a small fee for line-type lookups. If the lookup itself fails, we let checkout continue.
+  if (process.env.SMS_LOOKUP === 'true') {
+    try {
+      const sid = process.env.TWILIO_ACCOUNT_SID, tok = process.env.TWILIO_AUTH_TOKEN;
+      const lr = await fetch(`https://lookups.twilio.com/v2/PhoneNumbers/${encodeURIComponent(phone)}?Fields=line_type_intelligence`, {
+        headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${tok}`).toString('base64') },
+      });
+      if (lr.ok) {
+        const info = await lr.json();
+        const type = info.line_type_intelligence && info.line_type_intelligence.type;
+        if (info.valid === false || type === 'landline') {
+          return { statusCode: 422, body: JSON.stringify({ error: 'That number cannot receive texts. Use a mobile number, or send this gift free by email.' }) };
+        }
+      }
+    } catch (e) {
+      console.warn('phone lookup skipped:', e && e.message);
+    }
+  }
   if (!/^g_[A-Za-z0-9]{1,38}$/.test(String(gift_id || ''))) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Missing gift_id — save the gift media first via /save-gift' }) };
   }

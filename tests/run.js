@@ -19,12 +19,15 @@ Module._load = function (req, parent, ...r) {
 };
 
 const emails = [];
+const refunds = [];
 global.fetch = async (url, opts) => {
   if (String(url).startsWith('https://api.resend.com/emails')) {
     const body = JSON.parse(opts.body);
     if (process.env.FAIL_RESEND) return { ok: false, status: 500, text: async () => 'boom' };
     emails.push(body); return { ok: true, status: 200, json: async () => ({ id: 'x' }), text: async () => '' };
   }
+  if (String(url).startsWith('https://api.twilio.com/')) return { ok: false, status: 400, text: async () => 'twilio down' };
+  if (String(url).startsWith('https://api.stripe.com/v1/refunds')) { refunds.push(opts); return { ok: true, status: 200, json: async () => ({ id: 're_1' }) }; }
   throw new Error('unexpected network call: ' + url);
 };
 
@@ -133,6 +136,16 @@ let n = 0; const t = async (name, f) => { try { await f(); n++; console.log('PAS
     const r = await hook({ httpMethod: 'POST', headers: { 'stripe-signature': sign(evt, now - 3600) }, body: evt }); assert.equal(r.statusCode, 400);
   });
   await t('webhook: missing signature rejected', async () => assert.equal((await hook({ httpMethod: 'POST', headers: {}, body: evt })).statusCode, 400));
+
+  await t('webhook: live payment whose text fails is refunded, once', async () => {
+    process.env.TWILIO_ACCOUNT_SID = 'ACtest'; process.env.TWILIO_AUTH_TOKEN = 'tok'; process.env.TWILIO_PHONE_NUMBER = '+15555550100'; process.env.STRIPE_SECRET_KEY = 'sk_live_x';
+    mem.set('g_live1', JSON.stringify({ sender_name: 'A', recipient_name: 'B', verse_text: 'The Lord is my shepherd.', verse_ref: 'Psalm 23:1' }));
+    const live = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: 'cs_live_1', payment_intent: 'pi_1', payment_status: 'paid', livemode: true, metadata: { gift_id: 'g_live1', recipient_contact: '+13035550142' } } } });
+    const r = await hook({ httpMethod: 'POST', headers: { 'stripe-signature': sign(live, now) }, body: live });
+    assert.equal(r.statusCode, 200); assert.equal(JSON.parse(r.body).refunded, true); assert.equal(refunds.length, 1);
+    const again = await hook({ httpMethod: 'POST', headers: { 'stripe-signature': sign(live, now) }, body: live });
+    assert.equal(JSON.parse(again.body).duplicate, true); assert.equal(refunds.length, 1);
+  });
 
   console.log(`\n${n} passed` + (process.exitCode ? ', SOME FAILED' : ', 0 failed'));
 })();

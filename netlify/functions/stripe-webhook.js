@@ -20,6 +20,32 @@ function verifyStripeSignature(payload, sigHeader, secret) {
   return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(parts.v1 || ''));
 }
 
+
+// Never keep money for a text that could not be sent.
+async function refundPayment(session) {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!session.payment_intent || !key) throw new Error('cannot refund: missing payment_intent or STRIPE_SECRET_KEY');
+  const res = await fetch('https://api.stripe.com/v1/refunds', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Basic ' + Buffer.from(key + ':').toString('base64'),
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'Idempotency-Key': 'tapsag-refund-' + session.id,
+    },
+    body: new URLSearchParams({ payment_intent: session.payment_intent, reason: 'requested_by_customer', 'metadata[why]': 'sms_not_delivered' }).toString(),
+  });
+  if (res.ok) return;
+  const b = await res.json().catch(() => ({}));
+  if (b.error && b.error.code === 'charge_already_refunded') return;
+  throw new Error('refund failed: ' + ((b.error && b.error.message) || res.status));
+}
+
+// One quick retry for a transient Twilio hiccup before we give up and refund.
+async function sendWithRetry(args) {
+  try { return await sendVerseGift(args); }
+  catch (e) { await new Promise((r) => setTimeout(r, 1500)); return await sendVerseGift(args); }
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
@@ -64,7 +90,7 @@ exports.handler = async (event) => {
       const gift = await withStore(event, (s) => s.get(meta.gift_id, { type: 'json' }));
       if (!gift) throw new Error('Paid gift not found: ' + meta.gift_id);
 
-      const result = await sendVerseGift({
+      const result = await sendWithRetry({
         sender_name: gift.sender_name || 'A friend',
         recipient_name: gift.recipient_name || 'Friend',
         recipient_contact: meta.recipient_contact,
@@ -78,12 +104,19 @@ exports.handler = async (event) => {
         await s.setJSON(key, { sid: result.sid, at: new Date().toISOString() });
       });
     } catch (err) {
-      console.error('PAID TEXT NOT SENT (retry or refund in Stripe):', session.id, err && err.message);
+      console.error('PAID TEXT NOT SENT, refunding:', session.id, err && err.message);
       try {
         await withStore(event, (s) => s.setJSON(key, { sid: null, at: new Date().toISOString() }));
       } catch (_) {}
-      // Non-200 makes Stripe retry and shows the failure in the Stripe dashboard.
-      return { statusCode: 500, body: 'Text not sent' };
+      try {
+        await refundPayment(session);
+        await withStore(event, (s) => s.setJSON(sessionKey, { refunded: true, at: new Date().toISOString() }));
+        return { statusCode: 200, body: JSON.stringify({ received: true, refunded: true }) };
+      } catch (refundErr) {
+        console.error('REFUND FAILED (refund by hand in Stripe):', session.id, refundErr && refundErr.message);
+        // Non-200 makes Stripe retry and shows the failure in the Stripe dashboard.
+        return { statusCode: 500, body: 'Text not sent, refund failed' };
+      }
     }
   }
 
