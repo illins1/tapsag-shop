@@ -328,6 +328,23 @@ body::before{content:"";position:fixed;top:0;left:50%;transform:translateX(-50%)
 .pact.go{background:linear-gradient(135deg,var(--gd),var(--gl));color:#1a1830;}
 .pact.off{background:var(--inp);color:var(--t2);cursor:default;}
 .pclose{background:transparent;border:1px solid var(--line);color:var(--txt);}
+/* ===== Commercial shop shelf — separate from free gift flow ===== */
+.shop-shelf{margin:22px 0 20px;padding-top:16px;border-top:1px solid var(--line);}
+.shop-kicker{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);margin:0 0 4px;}
+.shop-h{font-family:'Cormorant Garamond',serif;font-size:25px;font-weight:600;color:var(--gl);margin:0 0 3px;}
+.shop-s{color:var(--t2);font-size:12.5px;margin:0 0 10px;line-height:1.5;}
+.shop-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent;}
+.shop-card{flex:0 0 calc(50% - 5px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-width:0;}
+@media(min-width:768px){.shop-card{flex-basis:calc(33.333% - 7px);}}
+.shop-cover{aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;background:linear-gradient(160deg,#3B3770 0%,#211F3A 100%);border-bottom:1px solid var(--line);}
+.shop-cover .shop-glyph{font-size:27px;color:var(--gold);line-height:1;}
+.shop-cover .shop-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;color:var(--txt);line-height:1.15;}
+.shop-body{padding:9px 9px 10px;display:flex;flex-direction:column;gap:5px;flex:1;}
+.shop-name{font-size:13px;font-weight:600;line-height:1.25;color:var(--txt);}
+.shop-desc{font-size:11.5px;color:var(--t2);line-height:1.4;flex:1;}
+.shop-btn{min-height:44px;width:100%;border-radius:10px;border:1px solid var(--gd);background:transparent;color:var(--gl);font-size:13px;font-weight:600;cursor:pointer;}
+.shop-btn:active{background:var(--glow);}
+
 </style>
 
 <script type="text/javascript">
@@ -566,6 +583,12 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
     <h2 class="shelf-h">Scripture Resources</h2>
     <p class="shelf-s">Free reading to deepen your walk, and more tools coming soon. Sending a gift is always free.</p>
     <div class="shelf-row" id="shelfRow"></div>
+  </section>
+  <section class="shop-shelf" id="shopShelf" aria-label="TAPSAG commercial shop">
+    <p class="shop-kicker">The TAPSAG Shop</p>
+    <h2 class="shop-h">Faith-filled gifts &amp; resources</h2>
+    <p class="shop-s">Explore the growing collection of Scripture-inspired downloads and gifts. Sending a Scripture gift through TAPSAG remains free.</p>
+    <div class="shop-row" id="shopRow"></div>
   </section>
   <div class="psheet-bg" id="pBg" onclick="if(event.target===this)closeProd()">
     <div class="psheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
@@ -1550,6 +1573,29 @@ function openProd(id){
 function closeProd(){document.getElementById("pBg").classList.remove("on");}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeProd();});
 renderShelf();
+
+/* ===== Commercial shop preview ===== */
+const STORE_PRODUCTS=[
+ {id:"prints",t:"Scripture Wall Art",g:"✧",d:"Printable Scripture artwork for a home, office or thoughtful gift.",long:"A curated collection of downloadable Scripture prints in the TAPSAG indigo-and-gold style, with additional designs planned. Product files and checkout will be enabled when the first collection is ready."},
+ {id:"calendar27",t:"2027 Scripture Calendar",g:"❖",d:"A year of monthly verses and faith-centered reminders.",long:"A 2027 calendar featuring selected Scripture passages and a clean, printable layout. The finished calendar and its product details will appear here before checkout opens."},
+ {id:"journals",t:"Prayer & Scripture Journals",g:"✎",d:"Guided pages for prayer, reflection and daily Scripture.",long:"Printable and digital journals designed to help organize prayer, reflect on a passage and record personal notes. The first journal collection is being prepared."},
+ {id:"planners",t:"Faith Planners",g:"▤",d:"Practical planning pages with Scripture woven in.",long:"Digital planners and printable pages for organizing goals, routines and meaningful moments with faith at the center. Product previews will be added before sales begin."},
+ {id:"ebooks",t:"Devotional eBooks",g:"✝",d:"Readable guides and devotional resources for growing in faith.",long:"A growing library of original TAPSAG guides, devotionals and study resources. Free public-domain reading remains available in the Scripture Resources shelf above."},
+ {id:"gifts",t:"Curated Faith Gifts",g:"♡",d:"Thoughtful physical gifts and selected partner finds.",long:"A curated collection of faith-centered gifts, including selected products from trusted makers and partner merchants. Individual items, sellers and any affiliate relationships will be clearly identified."}
+];
+function renderStoreShelf(){
+ const row=document.getElementById("shopRow");if(!row)return;
+ row.innerHTML=STORE_PRODUCTS.map(p=>'<article class="shop-card"><div class="shop-cover"><span class="pbadge soon">Coming soon</span><span class="shop-glyph">'+p.g+'</span><span class="shop-title">'+p.t+'</span></div><div class="shop-body"><div class="shop-name">'+p.t+'</div><div class="shop-desc">'+p.d+'</div><button class="shop-btn" type="button" onclick="openStoreProd(\''+p.id+'\')">View Details</button></div></article>').join("");
+}
+function openStoreProd(id){
+ const p=STORE_PRODUCTS.find(x=>x.id===id);if(!p)return;
+ const b=document.getElementById("pBadge");b.className="pbadge soon";b.textContent="Coming soon";
+ document.getElementById("pTitle").textContent=p.t;document.getElementById("pBy").textContent="TAPSAG Shop";
+ document.getElementById("pDesc").textContent=p.long;document.getElementById("pNote").textContent="No purchase or payment is available for this collection yet. Product details and checkout will be added before launch.";
+ document.getElementById("pAct").innerHTML='<div class="pact off">Collection in preparation</div>';
+ document.getElementById("pBg").classList.add("on");
+}
+renderStoreShelf();
 </script>
 </body>
 </html>
