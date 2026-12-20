@@ -529,14 +529,7 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
     </div>
 
     <div class="del-panel" id="pan-sms">
-      <div class="pnote">&#x1F4AC; One-time payment of <strong>$1.99</strong> per message via Stripe</div>
-      <div class="row2">
-        <div class="field"><label>Your Name</label><input type="text" id="fromNameS" placeholder="From..."></div>
-        <div class="field"><label>Recipient</label><input type="text" id="toNameS" placeholder="To..."></div>
-      </div>
-      <div class="field"><label>Their Phone &#x2731;</label><input type="tel" id="toPhone" placeholder="+1 (555) 000-0000"></div>
-      <label class="soc-note" style="display:flex;gap:10px;align-items:flex-start;min-height:44px;"><input type="checkbox" id="smsConsent" style="width:24px;height:24px;flex-shrink:0;"><span>I have this person&rsquo;s permission to send them this one-time TAPSAG gift text.</span></label>
-      <p class="soc-note">US and Canada numbers. Msg &amp; data rates may apply. They can reply STOP to opt out or HELP for help. No permission yet? Use the free Social DM tab. <a href="#terms" onclick="showTerms()" style="color:var(--gl);">Terms</a> &middot; <a href="#privacy" onclick="showPrivacy()" style="color:var(--gl);">Privacy</a></p>
+      <div class="pnote">💬 SMS text delivery is coming soon. No payment is collected and no text message can be sent yet. Email and social sharing remain free and available.</div>
     </div>
 
     <div class="del-panel" id="pan-social">
@@ -1188,7 +1181,9 @@ function setDel(el,mode){
 }
 function updateBtn(){
   const btn=document.getElementById("sendBtn");
-  if(!sel){ btn.textContent="Select a verse below"; btn.classList.remove("stripe-mode"); return; }
+  if(!sel){ btn.textContent="Select a verse below"; btn.classList.remove("stripe-mode"); btn.disabled=false; return; }
+  if(delMode==="sms" && !smsLive){ btn.textContent="SMS Text Coming Soon"; btn.classList.remove("stripe-mode"); btn.disabled=true; return; }
+  btn.disabled=false;
   if(delMode==="sms"){ btn.textContent="Pay $1.99 & Send SMS"; btn.classList.add("stripe-mode"); }
   else if(delMode==="social"){ btn.textContent="Copy & Share to Social DM"; btn.classList.remove("stripe-mode"); }
   else{ btn.textContent="Send Verse Gift Free"; btn.classList.remove("stripe-mode"); }
