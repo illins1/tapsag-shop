@@ -298,53 +298,6 @@ body::before{content:"";position:fixed;top:0;left:50%;transform:translateX(-50%)
 .spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.25);border-top:2px solid #fff;border-radius:50%;animation:sp .8s linear infinite;flex-shrink:0;}
 @keyframes sp{to{transform:rotate(360deg);}}
 .hi{position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0;}
-
-/* ===== Resource shelf (below the verse picker) ===== */
-.shelf{margin:4px 0 18px;}
-.shelf-h{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--gl);margin:0 0 2px;}
-.shelf-s{color:var(--t2);font-size:12.5px;margin:0 0 10px;line-height:1.5;}
-.shelf-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent;}
-.pcard{flex:0 0 calc(50% - 5px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-width:0;}
-@media(min-width:768px){.pcard{flex-basis:calc(33.333% - 7px);}}
-.pcover{aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;background:linear-gradient(160deg,#3B3770 0%,#211F3A 100%);border-bottom:1px solid var(--line);position:relative;}
-.pcover .gl{font-size:26px;color:var(--gold);line-height:1;}
-.pcover .tt{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--txt);line-height:1.15;}
-.pbadge{position:absolute;top:7px;left:7px;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 7px;border-radius:99px;}
-.pbadge.free{background:var(--gnb);color:var(--grn);border:1px solid var(--grn);}
-.pbadge.soon{background:rgba(216,182,86,.14);color:var(--gold);border:1px solid var(--gd);}
-.pbody{padding:9px 9px 10px;display:flex;flex-direction:column;gap:5px;flex:1;}
-.pname{font-size:13px;font-weight:600;line-height:1.25;color:var(--txt);}
-.pdesc{font-size:11.5px;color:var(--t2);line-height:1.4;flex:1;}
-.pbtn{min-height:44px;width:100%;border-radius:10px;border:1px solid var(--gd);background:transparent;color:var(--gl);font-size:13px;font-weight:600;cursor:pointer;}
-.pbtn:active{background:var(--glow);}
-.psheet-bg{position:fixed;inset:0;background:rgba(10,9,24,.7);z-index:200;display:none;align-items:flex-end;justify-content:center;}
-.psheet-bg.on{display:flex;}
-.psheet{width:100%;max-width:450px;max-height:85dvh;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 16px 22px;}
-.psheet h3{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gl);margin:8px 0 2px;}
-.psheet .by{color:var(--t2);font-size:12.5px;margin-bottom:10px;}
-.psheet p{color:var(--txt);font-size:14px;line-height:1.6;margin-bottom:10px;}
-.psheet .note{color:var(--t3);font-size:12px;line-height:1.5;}
-.pact{display:flex;align-items:center;justify-content:center;min-height:50px;width:100%;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;border:0;margin-top:6px;cursor:pointer;}
-.pact.go{background:linear-gradient(135deg,var(--gd),var(--gl));color:#1a1830;}
-.pact.off{background:var(--inp);color:var(--t2);cursor:default;}
-.pclose{background:transparent;border:1px solid var(--line);color:var(--txt);}
-/* ===== Commercial shop shelf — separate from free gift flow ===== */
-.shop-shelf{margin:22px 0 20px;padding-top:16px;border-top:1px solid var(--line);}
-.shop-kicker{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);margin:0 0 4px;}
-.shop-h{font-family:'Cormorant Garamond',serif;font-size:25px;font-weight:600;color:var(--gl);margin:0 0 3px;}
-.shop-s{color:var(--t2);font-size:12.5px;margin:0 0 10px;line-height:1.5;}
-.shop-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent;}
-.shop-card{flex:0 0 calc(50% - 5px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-width:0;}
-@media(min-width:768px){.shop-card{flex-basis:calc(33.333% - 7px);}}
-.shop-cover{aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;background:linear-gradient(160deg,#3B3770 0%,#211F3A 100%);border-bottom:1px solid var(--line);}
-.shop-cover .shop-glyph{font-size:27px;color:var(--gold);line-height:1;}
-.shop-cover .shop-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;color:var(--txt);line-height:1.15;}
-.shop-body{padding:9px 9px 10px;display:flex;flex-direction:column;gap:5px;flex:1;}
-.shop-name{font-size:13px;font-weight:600;line-height:1.25;color:var(--txt);}
-.shop-desc{font-size:11.5px;color:var(--t2);line-height:1.4;flex:1;}
-.shop-btn{min-height:44px;width:100%;border-radius:10px;border:1px solid var(--gd);background:transparent;color:var(--gl);font-size:13px;font-weight:600;cursor:pointer;}
-.shop-btn:active{background:var(--glow);}
-
 </style>
 
 <script type="text/javascript">
@@ -570,27 +523,6 @@ function closeModal(id){ document.getElementById(id).classList.remove("open"); d
       <button class="cat" data-c="protection" onclick="setCat(this,'protection')">&#x1F6E1; Protection</button>
     </div>
     <div class="vlist" id="vlist"></div>
-  </div>
-
-  <section class="shelf" id="shelf" aria-label="Free resources and Scripture products">
-    <h2 class="shelf-h">Scripture Resources</h2>
-    <p class="shelf-s">Free reading to deepen your walk, and more tools coming soon. Sending a gift is always free.</p>
-    <div class="shelf-row" id="shelfRow"></div>
-  </section>
-  <section class="shop-shelf" id="shopShelf" aria-label="TAPSAG commercial shop">
-    <p class="shop-kicker">The TAPSAG Shop</p>
-    <h2 class="shop-h">Faith-filled gifts &amp; resources</h2>
-    <p class="shop-s">Explore the growing collection of Scripture-inspired downloads and gifts. Sending a Scripture gift through TAPSAG remains free.</p>
-    <div class="shop-row" id="shopRow"></div>
-  </section>
-  <div class="psheet-bg" id="pBg" onclick="if(event.target===this)closeProd()">
-    <div class="psheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
-      <span class="pbadge" id="pBadge" style="position:static;display:inline-block"></span>
-      <h3 id="pTitle"></h3><div class="by" id="pBy"></div>
-      <p id="pDesc"></p><p class="note" id="pNote"></p>
-      <div id="pAct"></div>
-      <button class="pact pclose" onclick="closeProd()">Close</button>
-    </div>
   </div>
 
   <div class="donate-bar">
@@ -1528,74 +1460,6 @@ function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
 function showPrivacy(){ document.getElementById("privacyModal").classList.add("open"); document.body.style.overflow="hidden"; }
 function showTerms(){ document.getElementById("termsModal").classList.add("open"); document.body.style.overflow="hidden"; }
 function closeModal(id){ document.getElementById(id).classList.remove("open"); document.body.style.overflow=""; }
-
-/* ===== Resource shelf ===== */
-const PRODUCTS=[
- {id:"kjv",t:"The King James Bible",by:"King James Version",g:"\u271D",kind:"free",d:"Read the complete King James Bible online or download it for free.",
-  long:"The complete King James Bible, available to read in your browser or download in ebook formats. This edition is identified by Project Gutenberg as public domain in the United States.",
-  url:"https://www.gutenberg.org/ebooks/10900",note:"Public domain in the USA. Hosted free by Project Gutenberg."},
- {id:"pilgrim",t:"The Pilgrim's Progress",by:"John Bunyan",g:"\u2726",kind:"free",d:"The journey of Christian from the City of Destruction to the Celestial City.",
-  long:"One of the most widely read Christian allegories ever written, following one man's journey of faith through doubt, temptation and hope.",
-  url:"https://www.gutenberg.org/ebooks/131",note:"Public domain. Hosted free by Project Gutenberg."},
- {id:"imitation",t:"The Imitation of Christ",by:"Thomas \u00e0 Kempis",g:"\u2720",kind:"free",d:"A devotional classic on following Christ with humility.",
-  long:"Meditations on the inner life, humility and devotion that Christians have treasured for centuries.",
-  url:"https://www.gutenberg.org/ebooks/1653",note:"Public domain. Hosted free by Project Gutenberg."},
- {id:"gleanings",t:"Gleanings Among the Sheaves",by:"C. H. Spurgeon",g:"\u2741",kind:"free",d:"Short devotional readings from a beloved preacher.",
-  long:"Brief, warm reflections from Charles Spurgeon, written to encourage and strengthen believers.",
-  url:"https://www.gutenberg.org/ebooks/42657",note:"Public domain. Hosted free by Project Gutenberg."},
- {id:"journal",t:"Scripture Prayer Journal",by:"TAPSAG original",g:"\u270E",kind:"soon",d:"A guided journal to pray through a verse each day.",
-  long:"A simple, printable journal pairing a verse with space to pray, reflect and write your own note. Being created by TAPSAG.",note:"Coming soon."},
- {id:"calendar",t:"2027 Scripture Calendar",by:"TAPSAG original",g:"\u2756",kind:"soon",d:"A verse for every month of the new year.",
-  long:"A digital calendar with a hand-picked verse for each month of 2027. Being created by TAPSAG.",note:"Coming soon."},
- {id:"art",t:"Digital Scripture Wall Art",by:"TAPSAG original",g:"\u2726",kind:"soon",d:"Printable verse art in indigo and gold.",
-  long:"Downloadable verse prints you can frame at home or give as a gift. Being created by TAPSAG.",note:"Coming soon."},
- {id:"howto",t:"How to Study the Bible",by:"TAPSAG original",g:"\u271A",kind:"soon",d:"A beginner-friendly guide to reading Scripture.",
-  long:"A short, practical guide for starting a Bible study habit, written for people who have never done one. Being created by TAPSAG.",note:"Coming soon."}
-];
-const pEsc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function renderShelf(){
-  const row=document.getElementById("shelfRow"); if(!row) return;
-  row.innerHTML=PRODUCTS.map(p=>`<article class="pcard"><div class="pcover"><span class="pbadge ${p.kind}">${p.kind==="free"?"Free":"Coming soon"}</span><span class="gl">${p.g}</span><span class="tt">${pEsc(p.t)}</span></div><div class="pbody"><div class="pname">${pEsc(p.t)}</div><div class="pdesc">${pEsc(p.d)}</div><button class="pbtn" type="button" onclick="openProd('${p.id}')">View Details</button></div></article>`).join("");
-}
-function openProd(id){
-  const p=PRODUCTS.find(x=>x.id===id); if(!p) return;
-  const b=document.getElementById("pBadge"); b.className="pbadge "+p.kind; b.textContent=p.kind==="free"?"Free":"Coming soon";
-  document.getElementById("pTitle").textContent=p.t; document.getElementById("pBy").textContent=p.by;
-  document.getElementById("pDesc").textContent=p.long; document.getElementById("pNote").textContent=p.note;
-  document.getElementById("pAct").innerHTML=p.url?`<a class="pact go" href="${pEsc(p.url)}" target="_blank" rel="noopener">Read Free</a>`:`<div class="pact off">Coming soon</div>`;
-  document.getElementById("pBg").classList.add("on");
-}
-function closeProd(){document.getElementById("pBg").classList.remove("on");}
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeProd();});
-renderShelf();
-
-/* ===== Commercial shop preview ===== */
-const STORE_PRODUCTS=[
- {id:"free-kjv",t:"The King James Bible",by:"King James Version",kind:"free",url:"https://www.gutenberg.org/ebooks/10900",g:"✝",d:"Read the complete King James Bible online or download it free.",long:"The complete King James Bible, available to read in your browser or download in ebook formats. Project Gutenberg identifies this edition as public domain in the United States."},
- {id:"free-pilgrim",t:"The Pilgrim's Progress",by:"John Bunyan",kind:"free",url:"https://www.gutenberg.org/ebooks/131",g:"✧",d:"A classic story of faith, perseverance and the journey toward hope.",long:"John Bunyan's beloved Christian allegory, available to read online or download free. Project Gutenberg identifies this edition as public domain in the United States."},
- {id:"free-imitation",t:"The Imitation of Christ",by:"Thomas à Kempis",kind:"free",url:"https://www.gutenberg.org/ebooks/1653",g:"✥",d:"A devotional classic on humility and following Christ.",long:"A historic devotional work on the inner life, humility and devotion. This Project Gutenberg edition is identified as public domain in the United States."},
- {id:"free-gleanings",t:"Gleanings Among the Sheaves",by:"C. H. Spurgeon",kind:"free",url:"https://www.gutenberg.org/ebooks/42657",g:"❀",d:"Short reflections on faith, grace, prayer and God's promises.",long:"A collection of brief Christian reflections by Charles Haddon Spurgeon. Project Gutenberg identifies this edition as public domain in the United States."},
- {id:"prints",t:"Scripture Wall Art",kind:"soon",g:"✧",d:"Printable Scripture artwork for a home, office or thoughtful gift.",long:"A curated collection of downloadable Scripture prints in the TAPSAG indigo-and-gold style, with additional designs planned. Product files and checkout will be enabled when the first collection is ready."},
- {id:"calendar27",t:"2027 Scripture Calendar",kind:"soon",g:"❖",d:"A year of monthly verses and faith-centered reminders.",long:"A 2027 calendar featuring selected Scripture passages and a clean, printable layout. The finished calendar and its product details will appear here before checkout opens."},
- {id:"journals",t:"Prayer & Scripture Journals",kind:"soon",g:"✎",d:"Guided pages for prayer, reflection and daily Scripture.",long:"Printable and digital journals designed to help organize prayer, reflect on a passage and record personal notes. The first journal collection is being prepared."},
- {id:"planners",t:"Faith Planners",kind:"soon",g:"▤",d:"Practical planning pages with Scripture woven in.",long:"Digital planners and printable pages for organizing goals, routines and meaningful moments with faith at the center. Product previews will be added before sales begin."},
- {id:"ebooks",t:"Original Devotional eBooks",kind:"soon",g:"✝",d:"New TAPSAG-written devotionals and study guides.",long:"A growing library of original TAPSAG guides, devotionals and study resources. The free classics above are available now; original premium resources will be introduced separately."},
- {id:"gifts",t:"Curated Faith Gifts",kind:"soon",g:"♡",d:"Thoughtful physical gifts and selected partner finds.",long:"A curated collection of faith-centered gifts, including selected products from trusted makers and partner merchants. Individual items, sellers and any affiliate relationships will be clearly identified."}
-];
-function renderStoreShelf(){
- const row=document.getElementById("shopRow");if(!row)return;
- row.innerHTML=STORE_PRODUCTS.map(p=>'<article class="shop-card"><div class="shop-cover"><span class="pbadge '+(p.kind==="free"?"free":"soon")+'">'+(p.kind==="free"?"Free":"Coming soon")+'</span><span class="shop-glyph">'+p.g+'</span><span class="shop-title">'+p.t+'</span></div><div class="shop-body"><div class="shop-name">'+p.t+'</div><div class="shop-desc">'+p.d+'</div><button class="shop-btn" type="button" onclick="openStoreProd(\\''+p.id+'\\')">'+(p.kind==="free"?"Read Details":"View Details")+'</button></div></article>').join("");
-}
-function openStoreProd(id){
- const p=STORE_PRODUCTS.find(x=>x.id===id);if(!p)return;
- const b=document.getElementById("pBadge");b.className="pbadge "+(p.kind==="free"?"free":"soon");b.textContent=p.kind==="free"?"Free":"Coming soon";
- document.getElementById("pTitle").textContent=p.t;document.getElementById("pBy").textContent=p.by||"TAPSAG Shop";
- document.getElementById("pDesc").textContent=p.long;
- document.getElementById("pNote").textContent=p.kind==="free"?"Free to read. Opens at Project Gutenberg; no payment is required.":"No purchase or payment is available for this collection yet. Product details and checkout will be added before launch.";
- document.getElementById("pAct").innerHTML=p.url?'<a class="pact go" href="'+pEsc(p.url)+'" target="_blank" rel="noopener">Read Free</a>':'<div class="pact off">Collection in preparation</div>';
- document.getElementById("pBg").classList.add("on");
-}
-renderStoreShelf();
 </script>
 </body>
 </html>
